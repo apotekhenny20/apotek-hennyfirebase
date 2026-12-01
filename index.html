@@ -390,10 +390,10 @@
               <span class="leading-snug truncate">Harga Produk Tertentu</span>
             </span>
           </button>
-<button data-tab="backupexcel" data-label="ekspor &amp; impor excel" onclick="switchTab('backupexcel')" class="nav-item sidebar-nav-btn group w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-left">
+<button data-tab="backupexcel" data-label="ekspor &amp; impor data" onclick="switchTab('backupexcel')" class="nav-item sidebar-nav-btn group w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-left">
   <span class="flex items-center gap-2.5 min-w-0">
     <span class="nav-icon-box"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i></span>
-    <span class="leading-snug truncate">Ekspor &amp; Impor Excel</span>
+    <span class="leading-snug truncate">Ekspor &amp; Impor Data</span>
   </span>
 </button>
         </nav>
@@ -429,6 +429,7 @@
           <button type="button" onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white shrink-0">
             <i data-lucide="menu" class="w-4 h-4"></i>
           </button>
+          <span id="topbar-page-icon-box" class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/15 border border-white/25 shrink-0" style="color:#7DD3FC;"><i data-lucide="layout-dashboard" class="w-4 h-4"></i></span>
           <span id="topbar-page-title" class="font-bold tracking-wide text-[#F2F7FC] whitespace-nowrap">Dashboard Ringkasan</span>
           <span class="hidden xl:inline text-[#7FD486]/70">•</span>
           <span id="topbar-pharmacy-label" class="hidden xl:inline text-[11px] text-[#7FD486] font-medium whitespace-nowrap">MedikaOne</span>
@@ -3250,7 +3251,7 @@
           </div>
         </div>
 
-        <!-- Kartu Ekspor Per Modul & Template Input -->
+        <!-- Kartu Ekspor Per Modul & Template Default -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="bg-white rounded-3xl p-6 border border-[#D5E5F4] space-y-3.5">
             <div class="flex items-center gap-2.5">
@@ -3270,27 +3271,22 @@
             </div>
           </div>
 
-          <div class="bg-white rounded-3xl p-6 border border-[#D5E5F4] space-y-3.5">
-            <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-xl bg-[#E6F4EA] text-[#3F9B46] flex items-center justify-center shrink-0">
-                <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+          <div class="bg-white rounded-3xl p-6 border border-[#D5E5F4] space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start sm:items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-[#E6F4EA] text-[#3F9B46] flex items-center justify-center shrink-0">
+                  <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-extrabold text-[#0D2E54]">4. Unduh Seluruh Template Default Excel</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Pilih template modul di bawah atau unduh semua 16 template default sekaligus, lalu impor dengan mode <strong class="text-slate-700">Gabung</strong></p>
+                </div>
               </div>
-              <div>
-                <h3 class="text-sm font-extrabold text-[#0D2E54]">4. Unduh Template Input Excel</h3>
-                <p class="text-[11px] text-slate-500">Isi data obat/supplier di Excel lalu impor kembali menggunakan mode <strong>Gabung</strong></p>
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="downloadExcelTemplate('Master_Barang')" class="px-3.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors">
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Template Master Barang
-              </button>
-              <button type="button" onclick="downloadExcelTemplate('Inventaris_Stok')" class="px-3.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors">
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Template Stok Obat
-              </button>
-              <button type="button" onclick="downloadExcelTemplate('Supplier_PBF')" class="px-3.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors">
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Template Supplier (PBF)
+              <button type="button" onclick="downloadAllExcelTemplates()" class="px-4 py-2.5 rounded-xl bg-[#3F9B46] hover:bg-[#2E7D32] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs shrink-0 self-start sm:self-center transition-colors">
+                <i data-lucide="download" class="w-4 h-4"></i> Semua Template (1 File)
               </button>
             </div>
+            <div id="excel-default-templates-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
           </div>
         </div>
       </section>
@@ -4056,7 +4052,7 @@
       { key: 'suppliers', label: 'Supplier (PBF)' },
       { key: 'settings', label: 'Pengaturan Apotek' },
       { key: 'marginproduk', label: 'Harga Produk Tertentu' },
-      { key: 'backupexcel', label: 'Ekspor & Impor Excel' },
+      { key: 'backupexcel', label: 'Ekspor & Impor Data' },
       { key: 'discount', label: 'Beri Diskon Kasir' }
     ];
 
@@ -4786,7 +4782,7 @@
         users: 'Pengguna & Hak Akses',
         settings: 'Pengaturan Apotek',
         marginproduk: 'Harga Produk Tertentu',
-        backupexcel: 'Ekspor & Impor Excel'
+        backupexcel: 'Ekspor & Impor Data'
       };
       const topTitleEl = document.getElementById('topbar-page-title');
       if (topTitleEl) topTitleEl.textContent = TAB_TITLES[tabName] || 'Sistem Manajemen Apotek';
@@ -14411,6 +14407,35 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       if (modSelect && modSelect.options.length === 0) {
         modSelect.innerHTML = EXCEL_SHEET_MAP.map(m => `<option value="${m.sheet}">${m.label} (${m.sheet})</option>`).join('');
       }
+
+      const EXCEL_TEMPLATE_BUTTONS = [
+        { sheet: 'Master_Barang',     label: 'Template Master Barang' },
+        { sheet: 'Inventaris_Stok',   label: 'Template Inventaris Stok' },
+        { sheet: 'Supplier_PBF',      label: 'Template Supplier (PBF)' },
+        { sheet: 'Transaksi_Kasir',   label: 'Template Transaksi Kasir' },
+        { sheet: 'Pemesanan_SP',      label: 'Template Pemesanan (SP)' },
+        { sheet: 'Penerimaan_Barang', label: 'Template Penerimaan (LPB)' },
+        { sheet: 'Retur_Barang',      label: 'Template Retur Barang' },
+        { sheet: 'Hutang_PBF',        label: 'Template Hutang PBF' },
+        { sheet: 'Kartu_Stok',        label: 'Template Kartu Stok' },
+        { sheet: 'Pinjam_Apotek',     label: 'Template Pinjam Apotek' },
+        { sheet: 'Stok_Opname',       label: 'Template Stok Opname' },
+        { sheet: 'Biaya_Operasional', label: 'Template Biaya Operasional' },
+        { sheet: 'Biaya_Rutin',       label: 'Template Biaya Rutin' },
+        { sheet: 'Tutup_Kasir_Shift', label: 'Template Manajemen Shift' },
+        { sheet: 'Pengguna_Akses',    label: 'Template Pengguna & Akses' },
+        { sheet: 'Pengaturan_Apotek', label: 'Template Pengaturan Apotek' }
+      ];
+      const tplContainer = document.getElementById('excel-default-templates-list');
+      if (tplContainer) {
+        tplContainer.innerHTML = EXCEL_TEMPLATE_BUTTONS.map(m => `
+          <button type="button" onclick="downloadExcelTemplate('${m.sheet}')"
+            class="w-full px-4 py-2.5 rounded-xl bg-[#F2F7FC] hover:bg-[#E2EEF9] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-2.5 text-left transition-colors">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-[#124E96] shrink-0"></i>
+            <span class="truncate">${m.label}</span>
+          </button>
+        `).join('');
+      }
       safeRefreshIcons();
     }
 
@@ -14542,12 +14567,9 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       }
     }
 
-    function downloadExcelTemplate(sheetName) {
-      if (typeof XLSX === 'undefined') {
-        showToast('Library Excel belum termuat. Pastikan koneksi internet aktif.', 'error');
-        return;
-      }
-      const templates = {
+    function getExcelDefaultTemplatesMap() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      return {
         Master_Barang: [
           { code: '159601', name: 'Contoh Paracetamol 500mg', midCode: 'OBT-GEN', largestUnit: 'BOX', smallestUnit: 'Strip', conversion: 10, manufacturer: 'PT Kimia Farma Tbk', subCategory: 'OBAT', drugClass: 'Bebas', status: 'Aktif' }
         ],
@@ -14556,8 +14578,55 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         ],
         Supplier_PBF: [
           { name: 'PT Contoh PBF Nusantara', contact: 'Nama Sales / PIC', phone: '0812-0000-0000', address: 'Jl. Contoh Alamat No. 1' }
+        ],
+        Transaksi_Kasir: [
+          { invoiceNo: 'INV/20261201/0001', date: todayStr, createdAt: new Date().toISOString(), customer: 'Umum / Tunai', serviceType: 'Swamedikasi / Umum', paymentMethod: 'Tunai', cashier: 'Pemilik Apotek', subtotal: 16000, discount: 0, tuslah: 0, ppn: 0, rounding: 0, grandTotal: 16000, cashReceived: 20000, change: 4000, items: '__JSON__[{"name":"Contoh Paracetamol 500mg","qty":2,"unit":"Strip","price":8000,"subtotal":16000}]' }
+        ],
+        Pemesanan_SP: [
+          { poNumber: 'SP-REG/2026/12/001', date: todayStr, supplier: 'PT Bina San Prima', category: 'Obat Reguler', spType: 'SP Reguler', status: 'Menunggu', notes: 'Pengiriman reguler', totalValue: 600000, items: '__JSON__[{"name":"Contoh Paracetamol 500mg","qty":10,"largestUnit":"BOX","smallestUnit":"Strip","conversion":10,"price":60000,"discount":0,"ppn":11,"total":666000}]' }
+        ],
+        Penerimaan_Barang: [
+          { lpbNumber: 'LPB/20261201/001', invoiceNo: 'FKT-PBF-001', poNumber: 'SP-REG/2026/12/001', supplier: 'PT Bina San Prima', date: todayStr, dueDate: '2027-01-01', receivedBy: 'Pemilik Apotek', items: '__JSON__[{"name":"Contoh Paracetamol 500mg","qtyReceived":10,"conversion":10,"addedStock":100,"batch":"BTH-2601A","expiry":"2028-12-31","buyPrice":60000}]' }
+        ],
+        Retur_Barang: [
+          { returnNo: 'RET/20261201/001', date: todayStr, type: 'PBF', partner: 'PT Bina San Prima', itemName: 'Contoh Paracetamol 500mg', qty: 2, unit: 'Strip', unitPrice: 6000, totalValue: 12000, reason: 'Barang Rusak / Kemasan Cacat', createdBy: 'Pemilik Apotek' }
+        ],
+        Hutang_PBF: [
+          { invoiceNo: 'FKT-PBF-001', supplier: 'PT Bina San Prima', invoiceDate: todayStr, dueDate: '2027-01-01', amount: 666000, returnedAmount: 0, status: 'UNPAID', notes: 'Termin 30 hari' }
+        ],
+        Kartu_Stok: [
+          { _itemKey: 'contoh paracetamol 500mg', date: todayStr, time: '09:00:00', itemName: 'Contoh Paracetamol 500mg', qtyIn: 50, qtyOut: 0, balance: 50, supplier: 'PT Bina San Prima', refNo: 'STOK-AWAL', batch: 'BTH-2601A', expiry: '2028-12-31', note: 'Input Stok Awal' }
+        ],
+        Pinjam_Apotek: [
+          { docNo: 'PJM/20261201/001', date: todayStr, type: 'MEMINJAM', partner: 'Apotek Mitra Sehat', itemName: 'Contoh Paracetamol 500mg', qty: 5, unit: 'Strip', pic: 'Apoteker Mitra', notes: 'Dikembalikan setelah faktur PBF datang', status: 'BELUM' }
+        ],
+        Stok_Opname: [
+          { agendaNo: 'SO/20261201/001', title: 'Stok Opname Bulanan', date: todayStr, officer: 'Pemilik Apotek', notes: 'Pemeriksaan rutin rak etalase', totalItems: 1, diffCount: 0, diffValue: 0, items: '__JSON__[{"name":"Contoh Paracetamol 500mg","batch":"BTH-2601A","systemStock":50,"physicalStock":50,"diff":0,"note":"Sesuai"}]' }
+        ],
+        Biaya_Operasional: [
+          { date: todayStr, category: 'Listrik & Air', amount: 150000, note: 'Token listrik apotek', createdBy: 'Pemilik Apotek', source: 'operasional' }
+        ],
+        Biaya_Rutin: [
+          { category: 'Gaji Karyawan', dayOfMonth: 1, amount: 3000000, note: 'Gaji rutin bulanan', active: true, lastPostedMonth: '' }
+        ],
+        Tutup_Kasir_Shift: [
+          { date: todayStr, cashier: 'Kasir Shift Pagi', cashAmount: 500000, nonCashAmount: 250000, totalInput: 750000, appSales: 750000, opexAmount: 0, netTarget: 750000, diff: 0, note: 'Shift Pagi' }
+        ],
+        Pengguna_Akses: [
+          { name: 'Contoh Kasir', title: 'Kasir', username: 'kasir1', password: '123', role: 'kasir', permissions: '__JSON__["dashboard","pos","shift","transactions"]' }
+        ],
+        Pengaturan_Apotek: [
+          { pharmacyName: 'MedikaOne', tagline: 'Satu Solusi Untuk Apotek Modern', sia: '503/SIA-31.71/2024/0042', apjName: 'apt. Diah Suci Ramadhani, S.Farm', sipa: '19950817/SIPA-31.71/2024/1089', stra: '19950817/STRA-UNPAD/2018/22941', phone: '(021) 555-0192', address: 'Jl. Kesehatan Raya No. 45, Jakarta', profitMargin: 25, ppnRate: 11, specialPatientDiscount: 10, receiptFooter: 'Terima kasih atas kunjungan Anda. Semoga lekas sembuh.' }
         ]
       };
+    }
+
+    function downloadExcelTemplate(sheetName) {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum termuat. Pastikan koneksi internet aktif.', 'error');
+        return;
+      }
+      const templates = getExcelDefaultTemplatesMap();
       const sampleRows = templates[sheetName];
       if (!sampleRows) return;
       try {
@@ -14570,6 +14639,28 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       } catch (err) {
         console.error(err);
         showToast('Gagal membuat template Excel: ' + err.message, 'error');
+      }
+    }
+
+    function downloadAllExcelTemplates() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum termuat. Pastikan koneksi internet aktif.', 'error');
+        return;
+      }
+      try {
+        const templates = getExcelDefaultTemplatesMap();
+        const wb = XLSX.utils.book_new();
+        Object.entries(templates).forEach(([sheetName, sampleRows]) => {
+          const ws = XLSX.utils.json_to_sheet(sampleRows);
+          ws['!cols'] = Object.keys(sampleRows[0]).map(k => ({ wch: Math.max(k.length + 6, 18) }));
+          XLSX.utils.book_append_sheet(wb, ws, sheetName);
+        });
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        XLSX.writeFile(wb, `Template_Lengkap_MedikaOne_${dateStamp}.xlsx`);
+        showToast('Seluruh 16 template default berhasil diunduh dalam 1 file Excel (.xlsx)!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal mengunduh seluruh template Excel: ' + err.message, 'error');
       }
     }
 
@@ -14921,6 +15012,117 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       }
     });
   }
+</script>
+<!-- ==================== ELEMEN IKON BERWARNA MENU ATAS, JUDUL TAB & SIDEBAR ==================== -->
+<script>
+(function initMedikaOneVisualElements() {
+  const MENU_VISUAL_CONFIG = {
+    dashboard:    { icon: 'layout-dashboard', color: '#0284C7', topColor: '#7DD3FC', softBg: '#E0F2FE' },
+    pos:          { icon: 'shopping-cart',    color: '#10B981', topColor: '#6EE7B7', softBg: '#ECFDF5' },
+    shift:        { icon: 'clock-4',          color: '#0EA5E9', topColor: '#7DD3FC', softBg: '#F0F9FF' },
+    inventory:    { icon: 'pill',             color: '#2563EB', topColor: '#93C5FD', softBg: '#EFF6FF' },
+    masterdata:   { icon: 'database',         color: '#4F46E5', topColor: '#A5B4FC', softBg: '#EEF2FF' },
+    pengadaan:    { icon: 'clipboard-list',   color: '#D97706', topColor: '#FCD34D', softBg: '#FFFBEB' },
+    pemesanan:    { icon: 'file-plus-2',      color: '#0891B2', topColor: '#67E8F9', softBg: '#ECFEFF' },
+    penerimaan:   { icon: 'package-check',    color: '#0D9488', topColor: '#5EEAD4', softBg: '#F0FDFA' },
+    retur:        { icon: 'rotate-ccw',       color: '#E11D48', topColor: '#FDA4AF', softBg: '#FFF1F2' },
+    hutangpbf:    { icon: 'credit-card',      color: '#9333EA', topColor: '#D8B4FE', softBg: '#FAF5FF' },
+    stockcard:    { icon: 'file-text',        color: '#0369A1', topColor: '#7DD3FC', softBg: '#F0F9FF' },
+    pinjam:       { icon: 'arrow-left-right', color: '#EA580C', topColor: '#FDBA74', softBg: '#FFF7ED' },
+    opname:       { icon: 'clipboard-check',  color: '#65A30D', topColor: '#BEF264', softBg: '#F7FEE7' },
+    transactions: { icon: 'receipt',          color: '#059669', topColor: '#6EE7B7', softBg: '#ECFDF5' },
+    finance:      { icon: 'bar-chart-3',      color: '#1D4ED8', topColor: '#93C5FD', softBg: '#EFF6FF' },
+    biaya:        { icon: 'wallet-cards',     color: '#EC4899', topColor: '#F9A8D4', softBg: '#FDF2F8' },
+    suppliers:    { icon: 'truck',            color: '#7C3AED', topColor: '#C4B5FD', softBg: '#F5F3FF' },
+    users:        { icon: 'shield-check',     color: '#C026D3', topColor: '#F0ABFC', softBg: '#FDF4FF' },
+    settings:     { icon: 'settings',         color: '#475569', topColor: '#CBD5E1', softBg: '#F1F5F9' },
+    marginproduk: { icon: 'tags',             color: '#F59E0B', topColor: '#FDE68A', softBg: '#FFFBEB' },
+    backupexcel:  { icon: 'file-spreadsheet', color: '#16A34A', topColor: '#86EFAC', softBg: '#F0FDF4' }
+  };
+
+  function applySidebarIconColors() {
+    document.querySelectorAll('#sidebar-nav button.nav-item[data-tab]').forEach(btn => {
+      const tabKey = btn.getAttribute('data-tab');
+      const cfg = MENU_VISUAL_CONFIG[tabKey];
+      const box = btn.querySelector('.nav-icon-box');
+      if (!cfg || !box) return;
+      if (btn.classList.contains('is-active')) {
+        box.style.backgroundColor = 'rgba(255, 255, 255, 0.18)';
+        box.style.color = cfg.topColor;
+      } else {
+        box.style.backgroundColor = cfg.softBg;
+        box.style.color = cfg.color;
+      }
+    });
+  }
+
+  function applyTabHeadingIcons() {
+    Object.entries(MENU_VISUAL_CONFIG).forEach(([tabKey, cfg]) => {
+      if (tabKey === 'dashboard') return;
+      const h2 = document.querySelector(`#tab-${tabKey} h2`);
+      if (!h2 || h2.dataset.medikaIconApplied === '1') return;
+
+      const existingIcon = h2.querySelector('svg, i[data-lucide]');
+      if (existingIcon) existingIcon.remove();
+
+      h2.dataset.medikaIconApplied = '1';
+      h2.classList.add('flex', 'items-center', 'gap-2.5');
+
+      const iconWrap = document.createElement('span');
+      iconWrap.className = 'inline-flex items-center justify-center shrink-0';
+      iconWrap.style.color = cfg.color;
+      iconWrap.innerHTML = `<i data-lucide="${cfg.icon}" class="w-6 h-6"></i>`;
+      h2.prepend(iconWrap);
+    });
+  }
+
+  function updateTopbarMenuIcon(tabKey) {
+    const badge = document.getElementById('topbar-page-icon-box');
+    const cfg = MENU_VISUAL_CONFIG[tabKey] || MENU_VISUAL_CONFIG.dashboard;
+    if (badge) {
+      badge.style.color = cfg.topColor;
+      badge.innerHTML = `<i data-lucide="${cfg.icon}" class="w-4 h-4"></i>`;
+    }
+    applySidebarIconColors();
+    if (typeof safeRefreshIcons === 'function') {
+      safeRefreshIcons();
+    } else if (window.lucide) {
+      lucide.createIcons();
+    }
+  }
+
+  function hookSwitchTabVisuals() {
+    if (typeof window.switchTab === 'function' && !window.switchTab._visualHooked) {
+      const origSwitchTab = window.switchTab;
+      window.switchTab = function(tabName) {
+        const res = origSwitchTab.apply(this, arguments);
+        updateTopbarMenuIcon(tabName);
+        if (tabName === 'backupexcel' && typeof renderExcelBackupSummary === 'function') {
+          renderExcelBackupSummary();
+        }
+        return res;
+      };
+      window.switchTab._visualHooked = true;
+    }
+  }
+
+  function bootVisuals() {
+    applyTabHeadingIcons();
+    hookSwitchTabVisuals();
+    if (typeof renderExcelBackupSummary === 'function') {
+      renderExcelBackupSummary();
+    }
+    const activeSec = document.querySelector('.tab-section:not(.hidden)');
+    const activeTab = activeSec ? activeSec.id.replace('tab-', '') : 'dashboard';
+    updateTopbarMenuIcon(activeTab);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootVisuals);
+  } else {
+    bootVisuals();
+  }
+})();
 </script>
 </body>
 </html>

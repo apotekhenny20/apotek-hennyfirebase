@@ -396,10 +396,10 @@
               <span class="leading-snug truncate">Harga Produk Tertentu</span>
             </span>
           </button>
-<button data-tab="backupexcel" data-label="ekspor &amp; impor data" onclick="switchTab('backupexcel')" class="nav-item sidebar-nav-btn group w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-left">
+<button data-tab="backupexcel" data-label="ekspor dan impor data" onclick="switchTab('backupexcel')" class="nav-item sidebar-nav-btn group w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-left">
   <span class="flex items-center gap-2.5 min-w-0">
     <span class="nav-icon-box"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i></span>
-    <span class="leading-snug truncate">Ekspor &amp; Impor Data</span>
+    <span class="leading-snug truncate">Ekspor dan Impor Data</span>
   </span>
 </button>
         </nav>
@@ -1013,7 +1013,7 @@
       <section id="tab-masterdata" class="tab-section hidden space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">MASTER DATA BARANG</h2>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">Master Data Barang</h2>
             <p class="text-xs text-slate-500">Database induk produk &amp; pengaturan konversi satuan terbesar ke satuan terkecil</p>
           </div>
           <span id="md-code-preview" class="text-xs font-mono font-bold px-3.5 py-1.5 rounded-xl bg-white text-[#124E96] border border-[#D5E5F4] self-start">Kode: Otomatis</span>
@@ -1179,7 +1179,7 @@
       <section id="tab-pengadaan" class="tab-section hidden space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">PENGADAAN OBAT (DEFEKTA)</h2>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">Pengadaan Obat (Defekta)</h2>
             <p class="text-xs text-slate-500">Perencanaan pemesanan otomatis berdasarkan <strong>Stok Minimal</strong> yang dibutuhkan per item</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 self-start">
@@ -1273,7 +1273,7 @@
       <!-- ==================== TAB 5: PEMESANAN (SURAT PESANAN / SP) ==================== -->
       <section id="tab-pemesanan" class="tab-section hidden space-y-5">
         <div>
-          <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">PEMESANAN (SURAT PESANAN / SP)</h2>
+          <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">Pemesanan (Surat Pesanan / SP)</h2>
           <p class="text-xs text-slate-500">Pembuatan Surat Pesanan resmi ke PBF berdasarkan produk terdaftar di Master Data Barang</p>
         </div>
 
@@ -1428,7 +1428,7 @@
       <!-- ==================== TAB 6: PENERIMAAN PEMESANAN (FAKTUR PBF) ==================== -->
       <section id="tab-penerimaan" class="tab-section hidden space-y-5">
         <div>
-          <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">PENERIMAAN PEMESANAN (FAKTUR PBF)</h2>
+          <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">Penerimaan Pemesanan (Faktur PBF)</h2>
           <p class="text-xs text-slate-500">Verifikasi kedatangan barang dari PBF &amp; konversi otomatis satuan terbesar ke stok satuan terkecil</p>
         </div>
 
@@ -1538,7 +1538,7 @@
       <section id="tab-retur" class="tab-section hidden space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">RETUR BARANG (PBF &amp; PENJUALAN)</h2>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">Retur Barang (PBF &amp; Penjualan)</h2>
             <p class="text-xs text-slate-500">Catat pengembalian obat rusak/ED ke PBF (memotong stok &amp; hutang PBF) serta retur/tukar obat dari pasien kasir</p>
           </div>
           <button type="button" onclick="printReturnsReport()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 self-start">
@@ -1701,7 +1701,7 @@
       <section id="tab-hutangpbf" class="tab-section hidden space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">HUTANG / JATUH TEMPO PBF</h2>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">Hutang / Jatuh Tempo PBF</h2>
             <p class="text-xs text-slate-500">Pantau faktur kredit/tempo PBF, tanggal jatuh tempo, dan pelunasan agar arus kas apotek terkontrol</p>
           </div>
           <button type="button" onclick="openPayableModal()" class="px-4 py-2.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white text-xs font-bold flex items-center gap-2 self-start">
@@ -1769,7 +1769,7 @@
       <section id="tab-pinjam" class="tab-section hidden space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">PINJAM MEMINJAM BARANG ANTAR APOTEK</h2>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">Pinjam Meminjam Barang Antar Apotek</h2>
             <p class="text-xs text-slate-500">Pencatatan peminjaman &amp; peminjaman keluar obat/alkes dengan apotek mitra beserta penyesuaian stok &amp; pelunasan otomatis</p>
           </div>
           <button type="button" onclick="printPharmacyLoansReport()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 self-start shrink-0">
@@ -2164,7 +2164,7 @@
       <section id="tab-stockcard" class="tab-section hidden space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">RIWAYAT STOK BARANG</h2>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">Riwayat Stok Barang</h2>
             <p class="text-xs text-slate-500">Pelacakan mutasi masuk &amp; keluar barang berdasarkan periode tanggal, nama barang, arah mutasi, dan jenis transaksi</p>
           </div>
           <button type="button" onclick="printStockCardReport()" class="px-4 py-2.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white text-xs font-bold flex items-center gap-2 self-start">
@@ -2268,7 +2268,7 @@
       <section id="tab-pengeluaranstok" class="tab-section hidden space-y-5">
         <div class="bg-white rounded-3xl p-5 border border-[#D5E5F4] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">PENGELUARAN STOK (OBAT TERJUAL)</h2>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">Pengeluaran Stok (Obat Terjual)</h2>
             <p class="text-xs text-slate-500 mt-0.5">Daftar lengkap obat yang terjual melalui Kasir maupun Penerimaan Resep secara real-time</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 self-start sm:self-center shrink-0">
@@ -2485,7 +2485,7 @@
       <section id="tab-biaya" class="tab-section hidden space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">BIAYA OPERASIONAL APOTEK</h2>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">Biaya Operasional Apotek</h2>
             <p class="text-xs text-slate-500">Catat pengeluaran rutin di luar pembelian obat (listrik, gaji, sewa, kemasan/plastik, kebersihan) untuk hitung laba bersih</p>
           </div>
           <button type="button" onclick="printOperatingExpensesReport()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 self-start">
@@ -2970,9 +2970,7 @@
 
             <div id="owner-tenant-card" class="hidden bg-white rounded-3xl p-6 border border-[#D5E5F4] space-y-4" style="display:none;">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-                <h3 class="text-sm font-extrabold text-[#124E96] flex items-center gap-2">
-                  <i data-lucide="database" class="w-4 h-4 text-[#3F9B46]"></i> 4. Database &amp; Isolasi Apotek (Multi-Apotek)
-                </h3>
+                <h3 class="text-sm font-extrabold text-[#124E96]">4. Database &amp; Isolasi Apotek (Multi-Apotek)</h3>
                 <div class="flex items-center gap-1.5">
                   <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96]">Khusus Pemilik</span>
                   <span id="set-tenant-status-pill" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F4EA] text-[#15803D]">Terisolasi</span>
@@ -3109,7 +3107,7 @@
       <section id="tab-marginproduk" class="tab-section hidden space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">HARGA PRODUK TERTENTU</h2>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">Harga Produk Tertentu</h2>
             <p class="text-xs text-slate-500">Edit harga beli &amp; harga jual secara langsung untuk seluruh item produk, atau atur harga otomatis berdasarkan margin yang diinginkan (default <strong id="mp-default-margin-label">25%</strong>)</p>
           </div>
           <button type="button" onclick="saveAllEditedProductPrices()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-2 self-start shadow-xs shrink-0">
@@ -3259,7 +3257,7 @@
           <div>
             <h2 class="text-base font-extrabold text-[#0D2E54] flex items-center gap-2">
               <i data-lucide="file-spreadsheet" class="w-5 h-5 text-[#3F9B46]"></i>
-              Ekspor &amp; Impor Data (Excel .xlsx)
+              Ekspor dan Impor Data
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">
               Cadangkan seluruh database ke file Excel multi-sheet, ekspor per modul, unduh template input, atau impor data dari Excel.
@@ -4225,7 +4223,7 @@
       { key: 'suppliers', label: 'Supplier (PBF)' },
       { key: 'settings', label: 'Pengaturan Apotek' },
       { key: 'marginproduk', label: 'Harga Produk Tertentu' },
-      { key: 'backupexcel', label: 'Ekspor & Impor Data' },
+      { key: 'backupexcel', label: 'Ekspor dan Impor Data' },
       { key: 'discount', label: 'Beri Diskon Kasir' }
     ];
 
@@ -4939,7 +4937,7 @@
         users: 'Pengguna & Hak Akses',
         settings: 'Pengaturan Apotek',
         marginproduk: 'Harga Produk Tertentu',
-        backupexcel: 'Ekspor & Impor Data'
+        backupexcel: 'Ekspor dan Impor Data'
       };
       const topTitleEl = document.getElementById('topbar-page-title');
       if (topTitleEl) topTitleEl.textContent = TAB_TITLES[tabName] || 'Sistem Manajemen Apotek';

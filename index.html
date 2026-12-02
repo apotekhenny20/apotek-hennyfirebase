@@ -965,7 +965,7 @@
 
         <div class="bg-white rounded-3xl p-5 border border-[#D5E5F4] space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input id="inv-search" type="search" oninput="renderInventoryTable()" placeholder="Cari nama obat atau batch..."
+            <input id="inv-search" type="search" oninput="renderInventoryTable()" placeholder="Cari nama obat, batch, atau supplier..."
               class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#124E96]" />
             <select id="inv-category-filter" onchange="renderInventoryTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white outline-none">
               <option value="ALL">Semua Golongan</option>
@@ -995,6 +995,7 @@
                   <th class="py-3 px-3 text-center w-12">No</th>
                   <th class="py-3 px-3">Nama Obat &amp; Satuan</th>
                   <th class="py-3 px-3">Golongan</th>
+                  <th class="py-3 px-3">Supplier (PBF)</th>
                   <th class="py-3 px-3">Batch &amp; ED</th>
                   <th class="py-3 px-3 text-right">Harga Beli</th>
                   <th class="py-3 px-3 text-right">Harga Jual</th>
@@ -6016,21 +6017,33 @@ function renderDashboardCharts() {
       const tbody = document.getElementById('inventory-tbody');
       if (!tbody) return;
 
+      const getResolvedSupplier = (item) => {
+        if (item.supplier && String(item.supplier).trim()) return String(item.supplier).trim();
+        const master = masterItems.find(
+          x => (item.masterId && x.id === item.masterId) || (x.name || '').toLowerCase() === (item.name || '').toLowerCase()
+        );
+        return master && master.manufacturer ? String(master.manufacturer).trim() : '';
+      };
+
       const filtered = inventory.filter(m => {
         const st = getMedicineStatus(m).code;
-        const matchQ = m.name.toLowerCase().includes(q) || (m.batch || '').toLowerCase().includes(q);
+        const supName = getResolvedSupplier(m);
+        const matchQ = m.name.toLowerCase().includes(q)
+          || (m.batch || '').toLowerCase().includes(q)
+          || supName.toLowerCase().includes(q);
         const matchCat = cat === 'ALL' || m.category === cat;
         const matchSt = statusFilter === 'ALL' || st === statusFilter;
         return matchQ && matchCat && matchSt;
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">Tidak ada data obat yang sesuai filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">Tidak ada data obat yang sesuai filter.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = filtered.map((m, idx) => {
         const st = getMedicineStatus(m);
+        const supName = getResolvedSupplier(m);
         return `
           <tr class="hover:bg-[#F2F7FC]/50 transition-colors">
             <td class="py-3 px-3 text-center font-mono font-bold text-slate-600">${idx + 1}</td>
@@ -6039,6 +6052,9 @@ function renderDashboardCharts() {
               <p class="text-[11px] text-slate-500">Satuan: ${m.unit} • Min: ${m.minStock}</p>
             </td>
             <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F2F7FC] text-[#124E96] border border-[#D5E5F4]">${m.category}</span></td>
+            <td class="py-3 px-3">
+              <p class="font-semibold text-slate-700">${supName || '<span class="text-slate-400 font-normal">-</span>'}</p>
+            </td>
             <td class="py-3 px-3">
               <p class="font-mono font-semibold">${m.batch}</p>
               <p class="text-[11px] text-slate-500">ED: ${m.expiry}</p>
@@ -6088,7 +6104,7 @@ function renderDashboardCharts() {
             <div class="min-w-0">
               <p class="font-bold text-slate-900 truncate">${m.name}</p>
               <p class="text-[10.5px] text-slate-500 truncate">
-                Kode: <span class="font-mono font-semibold">${m.code}</span> • ${m.drugClass || 'Bebas'} • Satuan: <strong>${m.smallestUnit}</strong>
+                Kode: <span class="font-mono font-semibold">${m.code}</span> • ${m.drugClass || 'Bebas'} • Satuan: <strong>${m.smallestUnit}</strong>${m.manufacturer ? ` • PBF: <strong>${m.manufacturer}</strong>` : ''}
               </p>
             </div>
             <span class="px-2 py-0.5 rounded-md bg-[#E6F4EA] text-[#124E96] text-[10px] font-bold shrink-0">Pilih</span>
@@ -6108,6 +6124,10 @@ function renderDashboardCharts() {
         document.getElementById('med-master-id').value = exact.id;
         document.getElementById('med-category').value = exact.drugClass || 'Bebas';
         document.getElementById('med-unit').value = exact.smallestUnit || 'Strip';
+        const supEl = document.getElementById('med-supplier');
+        if (supEl && exact.manufacturer) {
+          supEl.value = exact.manufacturer;
+        }
         if (badge) {
           badge.textContent = `Master: ${exact.code}`;
           badge.classList.remove('hidden');
@@ -6139,10 +6159,12 @@ function renderDashboardCharts() {
       const buyEl = document.getElementById('med-buy-price');
       const sellEl = document.getElementById('med-sell-price');
       const supEl = document.getElementById('med-supplier');
+      if (supEl) {
+        supEl.value = (m.manufacturer || (refInv && refInv.supplier) || '').trim();
+      }
       if (refInv) {
         if (buyEl && !buyEl.value) buyEl.value = refInv.buyPrice ? formatNumberDots(refInv.buyPrice) : '';
         if (sellEl && !sellEl.value) sellEl.value = refInv.sellPrice ? formatNumberDots(refInv.sellPrice) : '';
-        if (supEl && !supEl.value) supEl.value = refInv.supplier || '';
       }
 
       document.getElementById('med-master-dropdown')?.classList.add('hidden');
@@ -6167,7 +6189,7 @@ function renderDashboardCharts() {
         document.getElementById('med-unit').value = m.unit;
         document.getElementById('med-batch').value = m.batch;
         document.getElementById('med-expiry').value = m.expiry;
-        document.getElementById('med-supplier').value = m.supplier || '';
+        document.getElementById('med-supplier').value = m.supplier || (linkedMaster ? (linkedMaster.manufacturer || '') : '');
         document.getElementById('med-buy-price').value = formatNumberDots(m.buyPrice);
         document.getElementById('med-sell-price').value = formatNumberDots(m.sellPrice);
         document.getElementById('med-stock').value = m.stock;

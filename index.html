@@ -346,7 +346,271 @@
       animation: loginShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both !important;
     }
     .login-success-exit {
-      animation: loginSuccessExit 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+      animation: loginSuccessExit 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    }
+    .login-btn-ripple {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      transform: scale(0);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(127, 212, 134, 0.35) 60%, transparent 100%);
+      animation: loginBtnRippleAnim 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .login-btn-clicked {
+      animation: loginBtnPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .login-btn-success {
+      background: linear-gradient(135deg, #2E7D32 0%, #3F9B46 55%, #15803D 100%) !important;
+      box-shadow: 0 12px 26px -6px rgba(63, 155, 70, 0.5) !important;
+    }
+    .app-shell-smooth-enter {
+      animation: appShellEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes loginBtnRippleAnim {
+      0% { transform: scale(0); opacity: 0.95; }
+      100% { transform: scale(3.2); opacity: 0; }
+    }
+    @keyframes loginBtnPop {
+      0% { transform: scale(0.96); }
+      55% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+    @keyframes appShellEnter {
+      0% { opacity: 0; transform: translateY(10px) scale(0.992); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    /* ==================== LOGIN SUCCESS & LOGOUT CINEMATIC ANIMATIONS ==================== */
+    #login-success-overlay,
+    #logout-transition-overlay {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    #login-success-overlay.is-active {
+      animation: overlayFadeInOut 1.12s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .welcome-overlay-card {
+      position: relative;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow:
+        0 28px 70px -18px rgba(13, 46, 84, 0.28),
+        0 10px 30px -10px rgba(63, 155, 70, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      animation: welcomeCardPop 1.12s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .welcome-top-bar {
+      height: 4px;
+      width: 100%;
+      background: linear-gradient(90deg, #124E96, #38BDF8, #3F9B46, #7FD486, #124E96);
+      background-size: 260% 100%;
+      animation: loginGradientFlow 2.6s linear infinite;
+    }
+    .welcome-badge-stage {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .welcome-pulse-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      border: 2.5px solid rgba(63, 155, 70, 0.55);
+      animation: welcomeRingBurst 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .welcome-pulse-ring-2 {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      border: 2px solid rgba(18, 78, 150, 0.4);
+      animation: welcomeRingBurst 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards;
+    }
+    .welcome-check-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #3F9B46 0%, #15803D 100%);
+      box-shadow: 0 12px 26px -6px rgba(63, 155, 70, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: welcomeCirclePop 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    .welcome-check-path {
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: welcomeCheckDraw 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+    }
+    .welcome-progress-track {
+      height: 4px;
+      border-radius: 9999px;
+      background: #E2ECF7;
+      overflow: hidden;
+    }
+    .welcome-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #124E96 0%, #38BDF8 50%, #3F9B46 100%);
+      animation: welcomeProgressRun 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+    }
+    .welcome-sparkle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      pointer-events: none;
+      animation: welcomeSparkleFly 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Logout Specific Animations */
+    .logout-btn-ripple {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      transform: scale(0);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.68) 0%, rgba(253, 164, 175, 0.4) 60%, transparent 100%);
+      animation: logoutBtnRippleAnim 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .logout-btn-clicked {
+      animation: logoutBtnPop 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .app-shell-smooth-exit {
+      animation: appShellExit 0.52s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      pointer-events: none;
+    }
+    #logout-transition-overlay.is-active {
+      animation: logoutOverlayFade 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .logout-overlay-card {
+      position: relative;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow:
+        0 28px 68px -18px rgba(13, 46, 84, 0.28),
+        0 10px 28px -10px rgba(225, 29, 72, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      animation: logoutCardPop 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .logout-top-bar {
+      height: 4px;
+      width: 100%;
+      background: linear-gradient(90deg, #E11D48, #FB7185, #124E96, #E11D48);
+      background-size: 240% 100%;
+      animation: loginGradientFlow 2.5s linear infinite;
+    }
+    .logout-badge-stage {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logout-pulse-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      border: 2.5px solid rgba(225, 29, 72, 0.45);
+      animation: welcomeRingBurst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .logout-pulse-ring-2 {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      border: 2px solid rgba(18, 78, 150, 0.35);
+      animation: welcomeRingBurst 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards;
+    }
+    .logout-circle-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #E11D48 0%, #BE123C 100%);
+      box-shadow: 0 12px 24px -6px rgba(225, 29, 72, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: welcomeCirclePop 0.46s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    .logout-icon-slide {
+      animation: logoutIconSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
+    }
+    .logout-progress-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #E11D48 0%, #FB7185 55%, #124E96 100%);
+      animation: logoutProgressDrain 0.72s cubic-bezier(0.4, 0, 0.2, 1) 0.08s forwards;
+    }
+
+    @keyframes overlayFadeInOut {
+      0% { opacity: 0; }
+      16% { opacity: 1; }
+      78% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    @keyframes welcomeCardPop {
+      0% { opacity: 0; transform: scale(0.86) translateY(18px); }
+      22% { opacity: 1; transform: scale(1.02) translateY(-2px); }
+      32% { opacity: 1; transform: scale(1) translateY(0); }
+      80% { opacity: 1; transform: scale(1) translateY(0); }
+      100% { opacity: 0; transform: scale(1.04) translateY(-10px); }
+    }
+    @keyframes welcomeRingBurst {
+      0% { transform: scale(0.7); opacity: 0.95; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    @keyframes welcomeCirclePop {
+      0% { transform: scale(0.45) rotate(-18deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes welcomeCheckDraw {
+      0% { stroke-dashoffset: 48; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes welcomeProgressRun {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+    @keyframes welcomeSparkleFly {
+      0% { transform: translate(0, 0) scale(0.3); opacity: 1; }
+      75% { opacity: 1; }
+      100% { transform: translate(var(--tx, 0px), var(--ty, -40px)) scale(1.1); opacity: 0; }
+    }
+    @keyframes logoutBtnRippleAnim {
+      0% { transform: scale(0); opacity: 0.95; }
+      100% { transform: scale(3.2); opacity: 0; }
+    }
+    @keyframes logoutBtnPop {
+      0% { transform: scale(0.95); }
+      55% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+    @keyframes appShellExit {
+      0% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0px); }
+      100% { opacity: 0; transform: scale(0.965) translateY(12px); filter: blur(5px); }
+    }
+    @keyframes logoutOverlayFade {
+      0% { opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    @keyframes logoutCardPop {
+      0% { opacity: 0; transform: scale(0.88) translateY(14px); }
+      26% { opacity: 1; transform: scale(1.02) translateY(0); }
+      78% { opacity: 1; transform: scale(1) translateY(0); }
+      100% { opacity: 0; transform: scale(0.95) translateY(-10px); }
+    }
+    @keyframes logoutIconSlide {
+      0% { transform: translateX(-2px); }
+      100% { transform: translateX(4px); }
+    }
+    @keyframes logoutProgressDrain {
+      0% { width: 100%; }
+      100% { width: 0%; }
     }
     @keyframes loginCardReveal {
       0% { opacity: 0; transform: translateY(22px) scale(0.96); }
@@ -487,6 +751,66 @@
 
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== LOGIN SUCCESS WELCOME OVERLAY ==================== -->
+  <div id="login-success-overlay" class="hidden fixed inset-0 z-[96] bg-[#0D2E54]/25 flex items-center justify-center p-4 pointer-events-none">
+    <div class="welcome-overlay-card w-full max-w-sm rounded-3xl border border-white/90 text-center">
+      <div class="welcome-top-bar"></div>
+      <div id="welcome-sparkles-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+      <div class="px-7 pt-7 pb-6 relative z-10 space-y-3.5">
+        <div class="flex justify-center">
+          <div class="welcome-badge-stage">
+            <span class="welcome-pulse-ring"></span>
+            <span class="welcome-pulse-ring-2"></span>
+            <div class="welcome-check-circle">
+              <svg class="w-9 h-9 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path class="welcome-check-path" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#E6F4EA] border border-[#7FD486]/60 text-[10px] font-extrabold uppercase tracking-wider text-[#15803D]">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Akses Diterima
+          </span>
+          <h3 class="text-lg font-extrabold text-[#124E96] tracking-tight pt-1">Berhasil Masuk!</h3>
+          <p id="welcome-overlay-user" class="text-xs font-bold text-slate-800">Selamat datang, Pemilik Apotek</p>
+          <p id="welcome-overlay-role" class="text-[11px] font-medium text-slate-500">Membuka ruang kerja sistem apotek...</p>
+        </div>
+        <div class="welcome-progress-track mt-2">
+          <div class="welcome-progress-fill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LOGOUT TRANSITION OVERLAY ==================== -->
+  <div id="logout-transition-overlay" class="hidden fixed inset-0 z-[95] bg-[#0D2E54]/28 flex items-center justify-center p-4 pointer-events-none">
+    <div class="logout-overlay-card w-full max-w-sm rounded-3xl border border-white/90 text-center">
+      <div class="logout-top-bar"></div>
+      <div class="px-7 pt-7 pb-6 relative z-10 space-y-3.5">
+        <div class="flex justify-center">
+          <div class="logout-badge-stage">
+            <span class="logout-pulse-ring"></span>
+            <span class="logout-pulse-ring-2"></span>
+            <div class="logout-circle-badge text-white">
+              <i data-lucide="log-out" class="logout-icon-slide w-7 h-7"></i>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-[10px] font-extrabold uppercase tracking-wider text-rose-700">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span> Sesi Berakhir
+          </span>
+          <h3 class="text-lg font-extrabold text-[#124E96] tracking-tight pt-1">Keluar dari Sistem Apotek</h3>
+          <p id="logout-overlay-sub" class="text-xs font-semibold text-slate-600">Sampai jumpa kembali...</p>
+        </div>
+        <div class="welcome-progress-track mt-2">
+          <div class="logout-progress-fill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== VIEW 1: LOGIN SCREEN ==================== -->
   <section id="login-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
@@ -847,8 +1171,8 @@
           </button>
 
           <!-- 5. Tombol Keluar Paling Pojok Kanan -->
-          <button type="button" onclick="logoutUser()" title="Keluar dari Aplikasi"
-            class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors shrink-0 shadow-2xs">
+          <button type="button" id="logout-btn" onclick="logoutUser(event)" title="Keluar dari Aplikasi"
+            class="relative overflow-hidden px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all shrink-0 shadow-2xs cursor-pointer">
             <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
             <span>Keluar</span>
           </button>
@@ -4937,6 +5261,86 @@
       setTimeout(() => card.classList.remove('login-card-shake'), 460);
     }
 
+    function triggerLoginButtonRipple(btnEl, evt) {
+      if (!btnEl) return;
+      try {
+        btnEl.querySelectorAll('.login-btn-ripple').forEach(r => r.remove());
+        const rect = btnEl.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height) * 0.65;
+        const ripple = document.createElement('span');
+        ripple.className = 'login-btn-ripple';
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        const x = (evt && typeof evt.clientX === 'number' && evt.clientX > 0) ? (evt.clientX - rect.left) : (rect.width / 2);
+        const y = (evt && typeof evt.clientY === 'number' && evt.clientY > 0) ? (evt.clientY - rect.top) : (rect.height / 2);
+        ripple.style.left = `${x - size / 2}px`;
+        ripple.style.top = `${y - size / 2}px`;
+        btnEl.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 580);
+
+        btnEl.classList.remove('login-btn-clicked');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('login-btn-clicked');
+        setTimeout(() => btnEl.classList.remove('login-btn-clicked'), 340);
+      } catch (e) {}
+    }
+
+    function playLoginSuccessSound() {
+      if (typeof isMenuSoundEnabled === 'function' && !isMenuSoundEnabled()) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!_menuAudioCtx) _menuAudioCtx = new AudioCtx();
+        if (_menuAudioCtx.state === 'suspended') {
+          _menuAudioCtx.resume().catch(() => {});
+        }
+        const now = _menuAudioCtx.currentTime;
+        // Modern uplifting 4-note chord arpeggio (C5 -> E5 -> G5 -> C6) with soft harmonic sparkle
+        const notes = [
+          { freq: 523.25, start: 0.00, dur: 0.18, peak: 0.095, type: 'sine' },
+          { freq: 659.25, start: 0.07, dur: 0.20, peak: 0.095, type: 'sine' },
+          { freq: 783.99, start: 0.14, dur: 0.24, peak: 0.105, type: 'triangle' },
+          { freq: 1046.50, start: 0.22, dur: 0.38, peak: 0.11, type: 'sine' }
+        ];
+        notes.forEach(n => {
+          const osc = _menuAudioCtx.createOscillator();
+          const gain = _menuAudioCtx.createGain();
+          osc.type = n.type;
+          osc.frequency.setValueAtTime(n.freq, now + n.start);
+          gain.gain.setValueAtTime(0.001, now + n.start);
+          gain.gain.linearRampToValueAtTime(n.peak, now + n.start + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0007, now + n.start + n.dur);
+          osc.connect(gain);
+          gain.connect(_menuAudioCtx.destination);
+          osc.start(now + n.start);
+          osc.stop(now + n.start + n.dur + 0.03);
+        });
+      } catch (e) {}
+    }
+
+    function spawnWelcomeSparkles() {
+      const container = document.getElementById('welcome-sparkles-container');
+      if (!container) return;
+      container.innerHTML = '';
+      const colors = ['#124E96', '#3F9B46', '#7FD486', '#38BDF8', '#F59E0B'];
+      const count = 14;
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'welcome-sparkle';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.3);
+        const dist = 62 + Math.random() * 52;
+        const tx = Math.cos(angle) * dist;
+        const ty = Math.sin(angle) * dist;
+        dot.style.left = '50%';
+        dot.style.top = '34%';
+        dot.style.backgroundColor = colors[i % colors.length];
+        dot.style.setProperty('--tx', `${tx.toFixed(1)}px`);
+        dot.style.setProperty('--ty', `${ty.toFixed(1)}px`);
+        dot.style.animationDelay = `${(Math.random() * 0.14).toFixed(2)}s`;
+        container.appendChild(dot);
+      }
+    }
+
     function resetDefaultAccounts() {
       users = getDefaultUsers();
       saveState(STORAGE_KEYS.USERS, users);
@@ -4959,6 +5363,8 @@
         const username = (usernameInput ? usernameInput.value : '').trim();
         const password = (passwordInput ? passwordInput.value : '').trim();
 
+        const submitBtn = document.getElementById('login-submit-btn');
+        triggerLoginButtonRipple(submitBtn, e);
         if (typeof playMenuClickSound === 'function') playMenuClickSound();
 
         if (!username || !password) {
@@ -4991,16 +5397,73 @@
         if (errBox) errBox.classList.add('hidden');
         currentUser = found;
         saveState(STORAGE_KEYS.SESSION, found.id);
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.classList.add('login-btn-success');
+          submitBtn.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Berhasil Masuk...</span>`;
+          safeRefreshIcons();
+        }
+        playLoginSuccessSound();
+
         const loginCardEl = document.getElementById('login-card');
+        const restoreLoginBtn = () => {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('login-btn-success');
+            submitBtn.innerHTML = `<i data-lucide="log-in" class="w-4 h-4"></i><span>Masuk ke Sistem Apotek</span>`;
+          }
+        };
+
+        const welcomeOverlay = document.getElementById('login-success-overlay');
+        const welcomeUserEl = document.getElementById('welcome-overlay-user');
+        const welcomeRoleEl = document.getElementById('welcome-overlay-role');
+        if (welcomeUserEl) welcomeUserEl.textContent = `Selamat datang, ${found.name}`;
+        if (welcomeRoleEl) {
+          const roleLbl = typeof getRoleLabel === 'function' ? getRoleLabel(found.role) : (found.title || 'Pengguna Sistem');
+          const pharmName = (settings && settings.pharmacyName) ? settings.pharmacyName : 'MedikaOne';
+          welcomeRoleEl.textContent = `${roleLbl} • ${pharmName}`;
+        }
+
+        if (welcomeOverlay) {
+          welcomeOverlay.classList.remove('hidden', 'is-active');
+          void welcomeOverlay.offsetWidth;
+          welcomeOverlay.classList.add('is-active');
+          spawnWelcomeSparkles();
+        }
+
         if (loginCardEl) {
-          loginCardEl.classList.add('login-success-exit');
+          setTimeout(() => {
+            loginCardEl.classList.add('login-success-exit');
+          }, 160);
           setTimeout(() => {
             loginCardEl.classList.remove('login-success-exit');
+            restoreLoginBtn();
             enterApplication();
+            const appShellEl = document.getElementById('app-shell');
+            if (appShellEl) {
+              appShellEl.classList.remove('app-shell-smooth-enter');
+              void appShellEl.offsetWidth;
+              appShellEl.classList.add('app-shell-smooth-enter');
+              setTimeout(() => appShellEl.classList.remove('app-shell-smooth-enter'), 500);
+            }
             showToast(`Selamat datang, ${found.name}!`);
-          }, 260);
+          }, 820);
+          setTimeout(() => {
+            if (welcomeOverlay) {
+              welcomeOverlay.classList.remove('is-active');
+              welcomeOverlay.classList.add('hidden');
+            }
+          }, 1150);
         } else {
+          restoreLoginBtn();
           enterApplication();
+          if (welcomeOverlay) {
+            setTimeout(() => {
+              welcomeOverlay.classList.remove('is-active');
+              welcomeOverlay.classList.add('hidden');
+            }, 900);
+          }
           showToast(`Selamat datang, ${found.name}!`);
         }
       } catch (err) {
@@ -5037,14 +5500,134 @@
       }
     }
 
-    function logoutUser() {
-      currentUser = null;
-      removeState(STORAGE_KEYS.SESSION);
-      syncOwnerProfileCardVisibility();
-      document.getElementById('app-shell')?.classList.add('hidden');
-      document.getElementById('login-screen')?.classList.remove('hidden');
-      const pwEl = document.getElementById('login-password');
-      if (pwEl) pwEl.value = '';
+    let _isLoggingOut = false;
+
+    function triggerLogoutButtonRipple(btnEl, evt) {
+      if (!btnEl) return;
+      try {
+        btnEl.querySelectorAll('.logout-btn-ripple').forEach(r => r.remove());
+        const rect = btnEl.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height) * 0.85;
+        const ripple = document.createElement('span');
+        ripple.className = 'logout-btn-ripple';
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        const x = (evt && typeof evt.clientX === 'number' && evt.clientX > 0) ? (evt.clientX - rect.left) : (rect.width / 2);
+        const y = (evt && typeof evt.clientY === 'number' && evt.clientY > 0) ? (evt.clientY - rect.top) : (rect.height / 2);
+        ripple.style.left = `${x - size / 2}px`;
+        ripple.style.top = `${y - size / 2}px`;
+        btnEl.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 560);
+
+        btnEl.classList.remove('logout-btn-clicked');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('logout-btn-clicked');
+        setTimeout(() => btnEl.classList.remove('logout-btn-clicked'), 340);
+      } catch (e) {}
+    }
+
+    function playLogoutSound() {
+      if (typeof isMenuSoundEnabled === 'function' && !isMenuSoundEnabled()) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!_menuAudioCtx) _menuAudioCtx = new AudioCtx();
+        if (_menuAudioCtx.state === 'suspended') {
+          _menuAudioCtx.resume().catch(() => {});
+        }
+        const now = _menuAudioCtx.currentTime;
+        // Sleek descending 4-note farewell chime (A5 -> G5 -> E5 -> C5) with soft warm glide
+        const notes = [
+          { freq: 880.00, start: 0.00, dur: 0.14, peak: 0.085, type: 'sine' },
+          { freq: 783.99, start: 0.07, dur: 0.16, peak: 0.09, type: 'sine' },
+          { freq: 659.25, start: 0.14, dur: 0.19, peak: 0.095, type: 'triangle' },
+          { freq: 523.25, start: 0.22, dur: 0.36, peak: 0.105, type: 'sine' }
+        ];
+        notes.forEach(n => {
+          const osc = _menuAudioCtx.createOscillator();
+          const gain = _menuAudioCtx.createGain();
+          osc.type = n.type;
+          osc.frequency.setValueAtTime(n.freq, now + n.start);
+          gain.gain.setValueAtTime(0.001, now + n.start);
+          gain.gain.linearRampToValueAtTime(n.peak, now + n.start + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0007, now + n.start + n.dur);
+          osc.connect(gain);
+          gain.connect(_menuAudioCtx.destination);
+          osc.start(now + n.start);
+          osc.stop(now + n.start + n.dur + 0.03);
+        });
+      } catch (e) {}
+    }
+
+    function logoutUser(evt) {
+      if (_isLoggingOut) return;
+      _isLoggingOut = true;
+
+      const userName = currentUser && currentUser.name ? currentUser.name : '';
+      const logoutBtn = document.getElementById('logout-btn');
+      const appShellEl = document.getElementById('app-shell');
+      const loginScreenEl = document.getElementById('login-screen');
+      const loginCardEl = document.getElementById('login-card');
+      const overlayEl = document.getElementById('logout-transition-overlay');
+      const overlaySubEl = document.getElementById('logout-overlay-sub');
+
+      triggerLogoutButtonRipple(logoutBtn, evt);
+      playLogoutSound();
+
+      if (logoutBtn) {
+        logoutBtn.disabled = true;
+        logoutBtn.innerHTML = `<i data-lucide="log-out" class="w-3.5 h-3.5 logout-icon-slide"></i><span>Keluar...</span>`;
+        safeRefreshIcons();
+      }
+
+      if (overlaySubEl) {
+        overlaySubEl.textContent = userName ? `Sampai jumpa kembali, ${userName}...` : 'Sampai jumpa kembali...';
+      }
+      if (overlayEl) {
+        overlayEl.classList.remove('hidden', 'is-active');
+        void overlayEl.offsetWidth;
+        overlayEl.classList.add('is-active');
+        safeRefreshIcons();
+      }
+      if (appShellEl) {
+        appShellEl.classList.remove('app-shell-smooth-enter');
+        appShellEl.classList.add('app-shell-smooth-exit');
+      }
+
+      setTimeout(() => {
+        currentUser = null;
+        removeState(STORAGE_KEYS.SESSION);
+        syncOwnerProfileCardVisibility();
+
+        if (appShellEl) {
+          appShellEl.classList.add('hidden');
+          appShellEl.classList.remove('app-shell-smooth-exit');
+        }
+        if (logoutBtn) {
+          logoutBtn.disabled = false;
+          logoutBtn.innerHTML = `<i data-lucide="log-out" class="w-3.5 h-3.5"></i><span>Keluar</span>`;
+        }
+        if (loginScreenEl) {
+          loginScreenEl.classList.remove('hidden');
+        }
+        if (loginCardEl) {
+          loginCardEl.classList.remove('login-success-exit');
+          loginCardEl.style.animation = 'none';
+          void loginCardEl.offsetWidth;
+          loginCardEl.style.animation = '';
+        }
+        const pwEl = document.getElementById('login-password');
+        if (pwEl) pwEl.value = '';
+        safeRefreshIcons();
+      }, 640);
+
+      setTimeout(() => {
+        if (overlayEl) {
+          overlayEl.classList.remove('is-active');
+          overlayEl.classList.add('hidden');
+        }
+        _isLoggingOut = false;
+      }, 940);
     }
 
     function hasPermission(permKey) {

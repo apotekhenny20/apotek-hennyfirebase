@@ -5388,7 +5388,7 @@
 
         if (errBox) errBox.classList.add('hidden');
         currentUser = found;
-        saveState(STORAGE_KEYS.SESSION, found.id);
+        clearLoginSessionStorage();
 
         if (submitBtn) {
           submitBtn.disabled = true;
@@ -5588,7 +5588,7 @@
 
       setTimeout(() => {
         currentUser = null;
-        removeState(STORAGE_KEYS.SESSION);
+        clearLoginSessionStorage();
         syncOwnerProfileCardVisibility();
 
         if (appShellEl) {
@@ -15674,15 +15674,11 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         mergeDuplicatePayables(true);
         applyBranding();
         startTopbarClock();
-        const savedSessionId = loadState(STORAGE_KEYS.SESSION, null);
-        if (savedSessionId) {
-          const found = users.find(u => u.id === savedSessionId && u.active);
-          if (found) {
-            currentUser = found;
-            enterApplication();
-            return;
-          }
-        }
+        // Wajib login ulang setiap kali membuka aplikasi / setelah close browser atau keluar
+        currentUser = null;
+        clearLoginSessionStorage();
+        document.getElementById('app-shell')?.classList.add('hidden');
+        document.getElementById('login-screen')?.classList.remove('hidden');
         safeRefreshIcons();
       } catch (err) {
         console.error('Initialization failed:', err);
@@ -16502,12 +16498,24 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       targetUser.passwordUpdatedAt = new Date().toISOString();
       currentUser = targetUser;
       saveState(STORAGE_KEYS.USERS, users);
-      saveState(STORAGE_KEYS.SESSION, { userId: targetUser.id });
+      clearLoginSessionStorage();
 
       if (currentTab === 'users') renderUsersGrid();
       closeChangePasswordModal();
       showToast('Password berhasil diubah dan tersinkronisasi!', 'success');
     }
+
+    function clearLoginSessionStorage() {
+      try {
+        removeState(STORAGE_KEYS.SESSION);
+      } catch (e) {}
+      try {
+        sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+      } catch (e) {}
+    }
+
+    window.addEventListener('pagehide', clearLoginSessionStorage);
+    window.addEventListener('beforeunload', clearLoginSessionStorage);
 
   </script>
 <!-- ==================== KONEKSI REAL-TIME FIREBASE (SIAP PAKAI) ==================== -->

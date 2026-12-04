@@ -38,7 +38,23 @@
     };
   </script>
   <style>
+    html, body { max-width: 100%; overflow-x: hidden; }
     body { font-family: 'Inter', sans-serif; background-color: #F2F7FC; color: #1e293b; }
+    @media (max-width: 1023px) {
+      #app-sidebar {
+        height: 100vh;
+        height: 100dvh;
+        max-height: 100dvh;
+        overscroll-behavior: contain;
+      }
+      #sidebar-nav {
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+      }
+      .overflow-x-auto {
+        -webkit-overflow-scrolling: touch;
+      }
+    }
     .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scroll::-webkit-scrollbar-track { background: #E8F1F8; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #B0C9E2; border-radius: 9999px; }
@@ -519,7 +535,59 @@
       font-style: italic;
       font-size: 11px;
     }
+    .sp-print-sheet {
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      min-height: 265mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-sizing: border-box;
+      position: relative;
+    }
+    .sp-print-sheet.sp-paper-f4 {
+      min-height: 302mm;
+    }
+    .sp-print-sheet:last-child {
+      margin-bottom: 0;
+    }
+    .sp-sheet-main {
+      flex: 1 1 auto;
+    }
+    .sp-sheet-footer {
+      flex-shrink: 0;
+      margin-top: 16px;
+    }
     @media print {
+      .sp-print-sheet {
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        min-height: 270mm !important;
+        height: 270mm !important;
+        max-height: 272mm !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        overflow: hidden !important;
+      }
+      .sp-print-sheet.sp-paper-f4 {
+        min-height: 304mm !important;
+        height: 304mm !important;
+        max-height: 306mm !important;
+      }
+      .sp-print-sheet:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
       .sp-ket-editable, .sp-ket-editable:hover, .sp-ket-editable:focus {
         background: transparent !important;
         box-shadow: none !important;
@@ -648,6 +716,7 @@
     }
   </style>
   <style id="dynamic-theme-style"></style>
+  <style id="sp-dynamic-page-style"></style>
   <style id="menu-element-colors-style">
     #tab-pos .page-header-icon { color: #059669 !important; }
     #tab-shift .page-header-icon { color: #0284C7 !important; }
@@ -813,13 +882,13 @@
   </section>
 
   <!-- ==================== VIEW 2: MAIN APPLICATION ==================== -->
-  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+  <div id="app-shell" class="hidden min-h-screen w-full max-w-full overflow-x-hidden flex flex-col lg:flex-row">
 
     <!-- Mobile Backdrop -->
     <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="hidden fixed inset-0 bg-slate-900/40 z-30 lg:hidden"></div>
 
     <!-- Sidebar -->
-    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-white border-r border-[#D5E5F4] shadow-sm flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
+    <aside id="app-sidebar" class="fixed lg:sticky inset-y-0 left-0 z-40 h-[100dvh] lg:h-screen w-[82vw] max-w-[300px] lg:w-72 bg-white border-r border-[#D5E5F4] shadow-xl lg:shadow-sm flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
       <div class="flex flex-col h-full overflow-hidden">
         <!-- Brand Header -->
         <div class="px-4 py-4 bg-gradient-to-br from-[#F2F7FC] via-white to-[#E6F4EA]/70 border-b border-[#D5E5F4]">
@@ -828,12 +897,16 @@
               <img src="data:image/png;base64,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" alt="Logo Apotek" class="app-brand-logo w-full h-full object-contain" />
             </div>
             <div class="min-w-0 flex-1">
-              <h2 id="sidebar-pharmacy-name" class="text-[15px] font-extrabold text-[#124E96] tracking-tight leading-tight">MedikaOne</h2>
-              <p id="sidebar-pharmacy-tagline" class="app-brand-tagline text-[10.5px] font-semibold italic text-[#3F9B46] leading-snug mt-0.5">Satu Solusi Untuk Apotek Modern</p>
+              <h2 id="sidebar-pharmacy-name" class="text-[15px] font-extrabold text-[#124E96] tracking-tight leading-tight truncate">MedikaOne</h2>
+              <p id="sidebar-pharmacy-tagline" class="app-brand-tagline text-[10.5px] font-semibold italic text-[#3F9B46] leading-snug mt-0.5 truncate">Satu Solusi Untuk Apotek Modern</p>
               <span class="inline-flex items-center gap-1.5 mt-1.5 px-2 py-0.5 rounded-full bg-[#E6F4EA] border border-[#7FD486]/50 text-[9.5px] font-bold text-[#124E96]">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Sistem Operasional Aktif
               </span>
             </div>
+            <button type="button" onclick="toggleMobileSidebar()" aria-label="Tutup Menu"
+              class="lg:hidden p-1.5 rounded-xl bg-white/90 hover:bg-slate-100 border border-[#D5E5F4] text-slate-600 shrink-0 self-start">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
           </div>
 
           <!-- Quick Menu Search -->
@@ -1023,7 +1096,7 @@
           <span id="topbar-page-icon-wrap" class="w-7 h-7 rounded-lg bg-white/15 border border-white/20 inline-flex items-center justify-center shrink-0">
             <i id="topbar-page-icon" data-lucide="layout-dashboard" class="w-4 h-4 text-[#7FD486]"></i>
           </span>
-          <span id="topbar-page-title" class="font-bold tracking-wide text-[#F2F7FC] whitespace-nowrap">Dashboard Ringkasan</span>
+          <span id="topbar-page-title" class="font-bold tracking-wide text-[#F2F7FC] truncate max-w-[140px] sm:max-w-none">Dashboard Ringkasan</span>
           <span class="hidden xl:inline text-[#7FD486]/70">•</span>
           <span id="topbar-pharmacy-label" class="hidden xl:inline text-[11px] text-[#7FD486] font-medium whitespace-nowrap">MedikaOne</span>
         </div>
@@ -6067,11 +6140,20 @@
     }
 
     // ==================== NAVIGATION & NOTIFICATIONS ====================
-    function toggleMobileSidebar() {
+    function toggleMobileSidebar(forceClose = false) {
       const sb = document.getElementById('app-sidebar');
       const bd = document.getElementById('sidebar-backdrop');
-      sb?.classList.toggle('-translate-x-full');
-      bd?.classList.toggle('hidden');
+      if (!sb || !bd) return;
+      const shouldOpen = forceClose ? false : sb.classList.contains('-translate-x-full');
+      if (shouldOpen) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+        if (window.innerWidth < 1024) document.body.classList.add('overflow-hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+      }
     }
 
     function filterSidebarMenu() {
@@ -7358,6 +7440,8 @@ function renderDashboardCharts() {
     }
 
     function closePrintModal() {
+      const spPageStyle = document.getElementById('sp-dynamic-page-style');
+      if (spPageStyle) spPageStyle.textContent = '';
       if (pendingCheckoutDraft) {
         pendingCheckoutDraft = null;
         showToast('Konfirmasi pembayaran ditutup. Data belum disimpan ke Riwayat Transaksi.', 'info');
@@ -7369,7 +7453,7 @@ function renderDashboardCharts() {
 
     function preparePrintRepeatingKop() {
       const printArea = document.getElementById('print-area');
-      if (!printArea || printArea.querySelector('table.print-repeat-layout')) return;
+      if (!printArea || printArea.querySelector('.sp-multi-sheet-container') || printArea.querySelector('table.print-repeat-layout')) return;
       const kopEl = printArea.querySelector('.print-kop-header');
       if (!kopEl) return;
 
@@ -9854,18 +9938,44 @@ Kategori ini sedang dipakai oleh ${masterCount} barang di Master Data dan ${invC
       }).join('');
     }
 
-    function saveSpPrintNotes(poId, showFeedback = true) {
+    function syncSpPrintDateAcrossSheets(sourceEl) {
+      if (!sourceEl) return;
+      const val = (sourceEl.innerText || '').replace(/\r?\n/g, ' ').trim();
+      document.querySelectorAll('#print-area .sp-date-editable').forEach(el => {
+        if (el !== sourceEl) el.innerText = val;
+      });
+    }
+
+    function saveSpPrintNotes(poId, showFeedback = true, sourceDateEl = null) {
       const po = purchaseOrders.find(x => x.id === poId);
       if (!po || !Array.isArray(po.items)) return;
       let changed = false;
 
-      const dateEl = document.querySelector('#print-area .sp-date-editable');
+      if (sourceDateEl) syncSpPrintDateAcrossSheets(sourceDateEl);
+      const dateEl = sourceDateEl || document.querySelector('#print-area .sp-date-editable');
       if (dateEl) {
         const dateVal = (dateEl.innerText || '').replace(/\r?\n/g, ' ').trim();
         if (!Object.prototype.hasOwnProperty.call(po, 'printDate') || String(po.printDate ?? '') !== dateVal) {
           po.printDate = dateVal;
           changed = true;
         }
+      }
+
+      const numCells = document.querySelectorAll('#print-area .sp-num-editable[data-sheet-idx]');
+      if (numCells.length > 0) {
+        if (!po.sheetPoNumbers || typeof po.sheetPoNumbers !== 'object') {
+          po.sheetPoNumbers = {};
+        }
+        numCells.forEach(numEl => {
+          const sIdx = String(numEl.getAttribute('data-sheet-idx') ?? '');
+          if (sIdx !== '') {
+            const numVal = (numEl.innerText || '').replace(/\r?\n/g, ' ').trim();
+            if (String(po.sheetPoNumbers[sIdx] ?? '') !== numVal) {
+              po.sheetPoNumbers[sIdx] = numVal;
+              changed = true;
+            }
+          }
+        });
       }
 
       const cells = document.querySelectorAll('#print-area .sp-ket-editable[data-item-idx]');
@@ -9883,16 +9993,15 @@ Kategori ini sedang dipakai oleh ${masterCount} barang di Master Data dan ${invC
       if (changed || showFeedback) {
         saveState(STORAGE_KEYS.ORDERS, purchaseOrders);
         if (showFeedback) {
-          showToast('Tanggal & keterangan pada Surat Pesanan berhasil disimpan.');
+          showToast('No. Surat, tanggal & keterangan pada Surat Pesanan berhasil disimpan.');
         }
       }
     }
 
     function clearSpPrintDate(poId) {
-      const dateEl = document.querySelector('#print-area .sp-date-editable');
-      if (dateEl) {
-        dateEl.innerText = '';
-      }
+      document.querySelectorAll('#print-area .sp-date-editable').forEach(el => {
+        el.innerText = '';
+      });
       saveSpPrintNotes(poId, false);
       showToast('Tanggal pada Surat Pesanan dikosongkan.');
     }
@@ -9941,7 +10050,63 @@ Kategori ini sedang dipakai oleh ${masterCount} barang di Master Data dan ${invC
       return `${d} ${months[mIdx]} ${y}`;
     }
 
-    function openSpPrintModal(po) {
+    let _activeSpPrintPoId = null;
+    let _activeSpPerSheetMode = 'AUTO';
+    let _activeSpPaperSize = 'A4';
+
+    function applySpPagePrintStyle(paperSize) {
+      const styleEl = document.getElementById('sp-dynamic-page-style');
+      if (!styleEl) return;
+      if (paperSize === 'F4') {
+        styleEl.textContent = '@media print { @page { size: 215mm 330mm; margin: 12mm; } }';
+      } else {
+        styleEl.textContent = '@media print { @page { size: A4 portrait; margin: 12mm; } }';
+      }
+    }
+
+    function changeSpPaperSize(poId, paperVal) {
+      saveSpPrintNotes(poId, false);
+      _activeSpPaperSize = (paperVal === 'F4') ? 'F4' : 'A4';
+      const po = purchaseOrders.find(x => x.id === poId);
+      if (po) openSpPrintModal(po, _activeSpPerSheetMode, _activeSpPaperSize);
+    }
+
+    function changeSpItemsPerSheet(poId, modeVal) {
+      saveSpPrintNotes(poId, false);
+      if (modeVal === 'CUSTOM') {
+        const inputEl = document.getElementById('sp-custom-items-input');
+        if (inputEl) {
+          inputEl.focus();
+          inputEl.select();
+        }
+        return;
+      }
+      _activeSpPerSheetMode = modeVal || 'AUTO';
+      const po = purchaseOrders.find(x => x.id === poId);
+      if (po) openSpPrintModal(po, _activeSpPerSheetMode, _activeSpPaperSize);
+    }
+
+    function applyCustomSpItemsPerSheet(poId, rawVal) {
+      const parsed = Math.max(1, Math.min(200, Math.floor(Number(rawVal) || 0)));
+      if (!parsed) return;
+      saveSpPrintNotes(poId, false);
+      _activeSpPerSheetMode = String(parsed);
+      const po = purchaseOrders.find(x => x.id === poId);
+      if (po) openSpPrintModal(po, _activeSpPerSheetMode, _activeSpPaperSize);
+    }
+
+    function stepSpItemsPerSheet(poId, delta) {
+      const inputEl = document.getElementById('sp-custom-items-input');
+      const current = Math.max(1, Math.floor(Number(inputEl?.value) || 10));
+      const nextVal = Math.max(1, Math.min(200, current + delta));
+      applyCustomSpItemsPerSheet(poId, nextVal);
+    }
+
+    function openSpPrintModal(po, perSheetMode = 'AUTO', paperSize = _activeSpPaperSize || 'A4') {
+      _activeSpPrintPoId = po.id || null;
+      _activeSpPerSheetMode = perSheetMode || 'AUTO';
+      _activeSpPaperSize = (paperSize === 'F4') ? 'F4' : 'A4';
+      applySpPagePrintStyle(_activeSpPaperSize);
       document.getElementById('print-modal-title').textContent = `Surat Pesanan — ${po.poNumber}`;
 
       const escHtml = (val) => String(val ?? '')
@@ -9965,231 +10130,314 @@ Kategori ini sedang dipakai oleh ${masterCount} barang di Master Data dan ${invC
       const supAddress = supObj?.address || '-';
       const supPhone = supObj?.phone || '';
 
+      const spTypeUpper = String(po.spType || 'SP Reguler').toUpperCase();
+      const isSpecialSp = spTypeUpper.includes('NARKOTIKA') || spTypeUpper.includes('PSIKOTROPIKA') || spTypeUpper.includes('PREKURSOR') || spTypeUpper.includes('OOT');
+      const hasCustomPrintDate = Object.prototype.hasOwnProperty.call(po, 'printDate');
+      const printDateVal = hasCustomPrintDate ? String(po.printDate ?? '') : formatIndoLongDate(po.date);
+      const safePoId = String(po.id || '').replace(/'/g, "\'");
+
       const kopSuratHtml = `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:8px;">
-          <div style="width:80px;height:80px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
-            <img src="${logoSrc}" alt="Logo Apotek" style="max-width:76px;max-height:76px;object-fit:contain;" />
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:6px;">
+          <div style="width:74px;height:74px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+            <img src="${logoSrc}" alt="Logo Apotek" style="max-width:72px;max-height:72px;object-fit:contain;" />
           </div>
-          <div style="flex:1;text-align:center;line-height:1.35;">
-            <div style="font-size:22px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;color:#111827;">${escHtml(pharmName)}</div>
-            <div style="font-size:13px;color:#1e293b;margin-top:3px;">${escHtml(pharmAddress)}</div>
-            <div style="font-size:12px;color:#334155;margin-top:2px;">Telp: ${escHtml(pharmPhone)} &nbsp;|&nbsp; SIA: ${escHtml(pharmSia)}</div>
+          <div style="flex:1;text-align:center;line-height:1.3;">
+            <div style="font-size:21px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;color:#111827;">${escHtml(pharmName)}</div>
+            <div style="font-size:12.5px;color:#1e293b;margin-top:2px;">${escHtml(pharmAddress)}</div>
+            <div style="font-size:11.5px;color:#334155;margin-top:2px;">Telp: ${escHtml(pharmPhone)} &nbsp;|&nbsp; SIA: ${escHtml(pharmSia)}</div>
           </div>
-          <div style="width:80px;flex-shrink:0;"></div>
+          <div style="width:74px;flex-shrink:0;"></div>
         </div>
-        <div style="border-top:3px solid #1e293b;border-bottom:1.2px solid #1e293b;height:5px;margin-bottom:16px;"></div>
+        <div style="border-top:2.5px solid #1e293b;border-bottom:1px solid #1e293b;height:4px;margin-bottom:12px;"></div>
       `;
 
       const signatureHtml = `
-        <div style="display:flex;justify-content:flex-end;margin-top:26px;">
-          <div style="text-align:center;min-width:230px;">
+        <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+          <div style="text-align:center;min-width:220px;">
             <div style="font-size:12px;">Apoteker Penanggung Jawab</div>
-            <div style="height:64px;"></div>
+            <div style="height:56px;"></div>
             <div style="font-size:12px;font-weight:700;text-decoration:underline;">${escHtml(apjName)}</div>
             <div style="font-size:11.5px;margin-top:2px;">${escHtml(apjSipa)}</div>
           </div>
         </div>
       `;
 
-      const spTypeUpper = String(po.spType || 'SP Reguler').toUpperCase();
-      const isSpecialSp = spTypeUpper.includes('NARKOTIKA') || spTypeUpper.includes('PSIKOTROPIKA') || spTypeUpper.includes('PREKURSOR') || spTypeUpper.includes('OOT');
-      const hasCustomPrintDate = Object.prototype.hasOwnProperty.call(po, 'printDate');
-      const printDateVal = hasCustomPrintDate ? String(po.printDate ?? '') : formatIndoLongDate(po.date);
+      const allItems = Array.isArray(po.items) ? po.items : [];
+      const autoLimit = _activeSpPaperSize === 'F4'
+        ? (isSpecialSp ? 14 : 25)
+        : (isSpecialSp ? 10 : 20);
+      const itemsPerSheet = _activeSpPerSheetMode === 'AUTO'
+        ? autoLimit
+        : Math.max(1, Number(_activeSpPerSheetMode) || autoLimit);
 
-      let bodyHtml = '';
-
-      if (!isSpecialSp) {
-        // ==================== FORMAT 1: SP REGULER ====================
-        const safePoId = String(po.id || '').replace(/'/g, "\\'");
-        const rowsHtml = (po.items || []).map((it, idx) => {
-          const qty = Number(it.qtyOrdered || 0);
-          const unitLabel = it.largestUnit || it.smallestUnit || '-';
-          const ketVal = String(it.printNote || it.keterangan || '').trim();
-          return `
-            <tr>
-              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${idx + 1}.</td>
-              <td style="border:1px solid #000;padding:4px 8px;text-align:center;">${escHtml(it.name)}</td>
-              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${escHtml(unitLabel)}</td>
-              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${qty}</td>
-              <td style="border:1px solid #000;padding:4px 8px;text-align:center;">${escHtml(numberToTerbilangId(qty))}</td>
-              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">
-                <div class="sp-ket-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-item-idx="${idx}" data-placeholder="Ketik keterangan..." onblur="saveSpPrintNotes('${safePoId}', false)">${escHtml(ketVal)}</div>
-              </td>
-            </tr>
-          `;
-        }).join('');
-
-        bodyHtml = `
-          <div style="text-align:center;margin-bottom:16px;">
-            <div style="font-size:13.5px;font-weight:700;text-decoration:underline;text-transform:uppercase;">SURAT PESANAN ${escHtml(pharmName)}</div>
-          </div>
-
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;font-size:12px;line-height:1.45;">
-            <div>
-              <div style="font-weight:700;text-decoration:underline;">SP REGULER</div>
-              <div>${escHtml(po.poNumber)}</div>
-            </div>
-            <div style="min-width:210px;">
-              <div>
-                <div class="sp-ket-editable sp-date-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-placeholder="Tanggal (boleh dikosongkan)..." onblur="saveSpPrintNotes('${safePoId}', false)" style="display:inline-block;min-width:150px;padding:1px 4px;margin-left:-4px;">${escHtml(printDateVal)}</div>
-              </div>
-              <div>Kepada Yth :</div>
-              <div style="font-weight:700;padding-top:2px;">${escHtml(supName)}</div>
-            </div>
-          </div>
-
-          <div class="no-print" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding:6px 10px;border-radius:10px;background:#F2F7FC;border:1px solid #D5E5F4;font-family:'Inter',sans-serif;font-size:11px;color:#334155;">
-            <span>Klik <strong>Tanggal</strong> atau kolom <strong>Keterangan</strong> untuk mengedit / mengosongkan sebelum mencetak.</span>
-            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-              <button type="button" onclick="clearSpPrintDate('${safePoId}')" style="padding:5px 10px;border-radius:8px;background:#ffffff;color:#475569;font-weight:700;font-size:11px;border:1px solid #cbd5e1;cursor:pointer;">Kosongkan Tanggal</button>
-              <button type="button" onclick="clearAllSpPrintNotes('${safePoId}')" style="padding:5px 10px;border-radius:8px;background:#ffffff;color:#475569;font-weight:700;font-size:11px;border:1px solid #cbd5e1;cursor:pointer;">Kosongkan Keterangan</button>
-              <button type="button" onclick="saveSpPrintNotes('${safePoId}', true)" style="padding:5px 12px;border-radius:8px;background:#3F9B46;color:#ffffff;font-weight:700;font-size:11px;border:none;cursor:pointer;">Simpan Perubahan</button>
-            </div>
-          </div>
-
-          <table style="width:100%;border-collapse:collapse;font-size:12px;">
-            <thead>
-              <tr>
-                <th style="border:1px solid #000;padding:5px 6px;text-align:center;width:38px;font-weight:400;">No.</th>
-                <th style="border:1px solid #000;padding:5px 8px;text-align:center;font-weight:400;">Nama Obat</th>
-                <th style="border:1px solid #000;padding:5px 6px;text-align:center;width:95px;font-weight:400;">Bentuk Sediaan</th>
-                <th style="border:1px solid #000;padding:5px 6px;text-align:center;width:62px;font-weight:400;">Jumlah</th>
-                <th style="border:1px solid #000;padding:5px 8px;text-align:center;width:130px;font-weight:400;">Terbilang</th>
-                <th style="border:1px solid #000;padding:5px 8px;text-align:center;width:140px;font-weight:400;">Keterangan</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        `;
+      const chunks = [];
+      if (allItems.length === 0) {
+        chunks.push([]);
       } else {
-        // ==================== FORMAT 2-5: NARKOTIKA / PSIKOTROPIKA / PREKURSOR / OOT ====================
-        let spConfig = {
-          title: 'SURAT PESANAN NARKOTIKA',
+        for (let i = 0; i < allItems.length; i += itemsPerSheet) {
+          chunks.push(allItems.slice(i, i + itemsPerSheet).map((item, offset) => ({
+            item,
+            globalIdx: i + offset,
+            localNo: offset + 1
+          })));
+        }
+      }
+
+      const totalSheets = chunks.length;
+
+      let spConfig = {
+        title: 'SURAT PESANAN NARKOTIKA',
+        supNameLabel: 'Nama Perusahaan',
+        supAddrLabel: 'Alamat',
+        supPhoneLabel: 'No. Telepon',
+        introItems: 'Jenis obat narkotika yang dipesan adalah :',
+        footerIntro: 'Obat narkotika tersebut akan digunakan untuk memenuhi kebutuhan :'
+      };
+      if (spTypeUpper.includes('PSIKOTROPIKA')) {
+        spConfig = {
+          title: 'SURAT PESANAN PSIKOTROPIKA',
+          supNameLabel: 'Nama PBF',
+          supAddrLabel: 'Alamat Lengkap',
+          supPhoneLabel: 'Telp',
+          introItems: 'Jenis obat psikotropika yang dipesan adalah :',
+          footerIntro: 'Obat psikotropika tersebut akan digunakan untuk memenuhi kebutuhan :'
+        };
+      } else if (spTypeUpper.includes('PREKURSOR')) {
+        spConfig = {
+          title: 'SURAT PESANAN PREKURSOR',
           supNameLabel: 'Nama Perusahaan',
           supAddrLabel: 'Alamat',
           supPhoneLabel: 'No. Telepon',
-          introItems: 'Jenis obat narkotika yang dipesan adalah :',
-          footerIntro: 'Obat narkotika tersebut akan digunakan untuk memenuhi kebutuhan :'
+          introItems: 'Jenis obat prekursor yang dipesan adalah :',
+          footerIntro: 'Obat prekursor tersebut akan digunakan untuk memenuhi kebutuhan :'
         };
-        if (spTypeUpper.includes('PSIKOTROPIKA')) {
-          spConfig = {
-            title: 'SURAT PESANAN PSIKOTROPIKA',
-            supNameLabel: 'Nama PBF',
-            supAddrLabel: 'Alamat Lengkap',
-            supPhoneLabel: 'Telp',
-            introItems: 'Jenis obat psikotropika yang dipesan adalah :',
-            footerIntro: 'Obat psikotropika tersebut akan digunakan untuk memenuhi kebutuhan :'
-          };
-        } else if (spTypeUpper.includes('PREKURSOR')) {
-          spConfig = {
-            title: 'SURAT PESANAN PREKURSOR',
-            supNameLabel: 'Nama Perusahaan',
-            supAddrLabel: 'Alamat',
-            supPhoneLabel: 'No. Telepon',
-            introItems: 'Jenis obat prekursor yang dipesan adalah :',
-            footerIntro: 'Obat prekursor tersebut akan digunakan untuk memenuhi kebutuhan :'
-          };
-        } else if (spTypeUpper.includes('OOT')) {
-          spConfig = {
-            title: 'SURAT PESANAN OBAT – OBAT TERTENTU',
-            supNameLabel: 'Nama Sarana',
-            supAddrLabel: 'Alamat Lengkap',
-            supPhoneLabel: 'Telp',
-            introItems: 'Jenis obat - obat tertentu yang dipesan adalah :',
-            footerIntro: 'Obat – obat tertentu tersebut akan digunakan untuk memenuhi kebutuhan :'
-          };
-        }
-
-        const safePoIdSpecial = String(po.id || '').replace(/'/g, "\\'");
-        const rowsHtml = (po.items || []).map((it, idx) => {
-          const qty = Number(it.qtyOrdered || 0);
-          const unitLabel = it.largestUnit || it.smallestUnit || '-';
-          const linkedMaster = (Array.isArray(masterItems) ? masterItems : []).find(
-            m => (it.masterId && m.id === it.masterId) || String(m.name || '').trim().toLowerCase() === String(it.name || '').trim().toLowerCase()
-          );
-          const zatAktif = String((linkedMaster && linkedMaster.activeIngredient) || it.activeIngredient || it.zatAktif || '').trim() || '-';
-          const hasSavedNote = Object.prototype.hasOwnProperty.call(it, 'printNote') || Object.prototype.hasOwnProperty.call(it, 'keterangan');
-          const ketVal = hasSavedNote ? String(it.printNote ?? it.keterangan ?? '').trim() : numberToTerbilangId(qty);
-          return `
-            <tr>
-              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${idx + 1}.</td>
-              <td style="border:1px solid #000;padding:4px 8px;text-align:center;">${escHtml(it.name)}</td>
-              <td style="border:1px solid #000;padding:4px 8px;text-align:center;">${escHtml(zatAktif)}</td>
-              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${escHtml(unitLabel)}</td>
-              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${qty}</td>
-              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">
-                <div class="sp-ket-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-item-idx="${idx}" data-placeholder="Ketik keterangan..." onblur="saveSpPrintNotes('${safePoIdSpecial}', false)">${escHtml(ketVal)}</div>
-              </td>
-            </tr>
-          `;
-        }).join('');
-
-        bodyHtml = `
-          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px;">
-            <div style="width:175px;flex-shrink:0;"></div>
-            <div style="flex:1;text-align:center;">
-              <div style="font-size:13.5px;font-weight:700;text-decoration:underline;">${spConfig.title}</div>
-              <div style="font-size:12.5px;font-weight:700;margin-top:2px;">No SP: ${escHtml(po.poNumber)}</div>
-            </div>
-            <div style="width:175px;flex-shrink:0;text-align:right;font-size:12px;padding-top:1px;">
-              <div class="sp-ket-editable sp-date-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-placeholder="Tanggal (boleh dikosongkan)..." onblur="saveSpPrintNotes('${safePoIdSpecial}', false)" style="display:inline-block;min-width:140px;text-align:right;padding:1px 4px;">${escHtml(printDateVal)}</div>
-            </div>
-          </div>
-
-          <table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.45;margin-bottom:12px;">
-            <tr><td style="width:185px;padding:1px 0;">Yang bertanda tangan dibawah ini</td><td style="width:12px;padding:1px 0;">:</td><td style="padding:1px 0;"></td></tr>
-            <tr><td style="padding:1px 0;">Nama</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(apjName)}</td></tr>
-            <tr><td style="padding:1px 0;vertical-align:top;">Alamat lengkap</td><td style="padding:1px 0;vertical-align:top;">:</td><td style="padding:1px 0;">${escHtml(pharmAddress)}</td></tr>
-            <tr><td style="padding:1px 0;">Jabatan</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">Apoteker Penanggung Jawab</td></tr>
-          </table>
-
-          <table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.45;margin-bottom:14px;">
-            <tr><td style="width:185px;padding:1px 0;">Mengajukan permohonan Kepada</td><td style="width:12px;padding:1px 0;">:</td><td style="padding:1px 0;"></td></tr>
-            <tr><td style="padding:1px 0;">${spConfig.supNameLabel}</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(supName)}</td></tr>
-            <tr><td style="padding:1px 0;vertical-align:top;">${spConfig.supAddrLabel}</td><td style="padding:1px 0;vertical-align:top;">:</td><td style="padding:1px 0;">${escHtml(supAddress)}</td></tr>
-            <tr><td style="padding:1px 0;">${spConfig.supPhoneLabel}</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(supPhone)}</td></tr>
-          </table>
-
-          <div style="font-size:12px;margin-bottom:6px;">${spConfig.introItems}</div>
-
-          <div class="no-print" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding:6px 10px;border-radius:10px;background:#F2F7FC;border:1px solid #D5E5F4;font-family:'Inter',sans-serif;font-size:11px;color:#334155;">
-            <span>Klik <strong>Tanggal</strong> (kanan atas) atau kolom <strong>Keterangan</strong> untuk mengedit / mengosongkan sebelum mencetak.</span>
-            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-              <button type="button" onclick="clearSpPrintDate('${safePoIdSpecial}')" style="padding:5px 10px;border-radius:8px;background:#ffffff;color:#475569;font-weight:700;font-size:11px;border:1px solid #cbd5e1;cursor:pointer;">Kosongkan Tanggal</button>
-              <button type="button" onclick="clearAllSpPrintNotes('${safePoIdSpecial}')" style="padding:5px 10px;border-radius:8px;background:#ffffff;color:#475569;font-weight:700;font-size:11px;border:1px solid #cbd5e1;cursor:pointer;">Kosongkan Keterangan</button>
-              <button type="button" onclick="saveSpPrintNotes('${safePoIdSpecial}', true)" style="padding:5px 12px;border-radius:8px;background:#3F9B46;color:#ffffff;font-weight:700;font-size:11px;border:none;cursor:pointer;">Simpan Perubahan</button>
-            </div>
-          </div>
-
-          <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;">
-            <thead>
-              <tr>
-                <th style="border:1px solid #000;padding:4px 6px;text-align:center;width:38px;font-weight:700;">No.</th>
-                <th style="border:1px solid #000;padding:4px 8px;text-align:center;font-weight:700;">Nama Barang</th>
-                <th style="border:1px solid #000;padding:4px 8px;text-align:center;font-weight:700;">Zat Aktif</th>
-                <th style="border:1px solid #000;padding:4px 6px;text-align:center;width:78px;font-weight:700;">Satuan</th>
-                <th style="border:1px solid #000;padding:4px 6px;text-align:center;width:68px;font-weight:700;">Jumlah</th>
-                <th style="border:1px solid #000;padding:4px 8px;text-align:center;width:130px;font-weight:700;">Keterangan</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-
-          <div style="font-size:12px;margin-bottom:4px;">${spConfig.footerIntro}</div>
-          <table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.45;">
-            <tr><td style="width:185px;padding:1px 0;">Nama Sarana</td><td style="width:12px;padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(pharmName)}</td></tr>
-            <tr><td style="padding:1px 0;vertical-align:top;">Alamat Lengkap</td><td style="padding:1px 0;vertical-align:top;">:</td><td style="padding:1px 0;">${escHtml(pharmAddress)}</td></tr>
-            <tr><td style="padding:1px 0;">Nomor Izin Sarana</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(pharmSia)}</td></tr>
-          </table>
-        `;
+      } else if (spTypeUpper.includes('OOT')) {
+        spConfig = {
+          title: 'SURAT PESANAN OBAT – OBAT TERTENTU',
+          supNameLabel: 'Nama Sarana',
+          supAddrLabel: 'Alamat Lengkap',
+          supPhoneLabel: 'Telp',
+          introItems: 'Jenis obat - obat tertentu yang dipesan adalah :',
+          footerIntro: 'Obat – obat tertentu tersebut akan digunakan untuk memenuhi kebutuhan :'
+        };
       }
 
+      const getDefaultSheetPoNumber = (baseNo, sIdx, total) => {
+        const cleanBase = String(baseNo || '').trim();
+        if (total <= 1) return cleanBase;
+        return `${cleanBase}-${String(sIdx + 1).padStart(2, '0')}`;
+      };
+
+      const savedSheetNos = (po.sheetPoNumbers && typeof po.sheetPoNumbers === 'object') ? po.sheetPoNumbers : {};
+
+      const sheetsHtml = chunks.map((chunk, sheetIdx) => {
+        const defaultSheetPoNo = getDefaultSheetPoNumber(po.poNumber, sheetIdx, totalSheets);
+        const sheetPoNo = (Object.prototype.hasOwnProperty.call(savedSheetNos, String(sheetIdx)) && String(savedSheetNos[String(sheetIdx)] || '').trim() !== '')
+          ? String(savedSheetNos[String(sheetIdx)]).trim()
+          : defaultSheetPoNo;
+
+        const sheetBadgeHtml = `
+          <div class="no-print" style="text-align:right;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;color:#64748b;margin-bottom:6px;">
+            Lembar ${sheetIdx + 1} dari ${totalSheets} (${chunk.length} item) • ${escHtml(sheetPoNo)}
+          </div>
+        `;
+
+        let sheetBodyHtml = '';
+        let sheetFooterExtraHtml = '';
+
+        if (!isSpecialSp) {
+          const rowsHtml = chunk.map(({ item: it, globalIdx, localNo }) => {
+            const qty = Number(it.qtyOrdered || 0);
+            const unitLabel = it.largestUnit || it.smallestUnit || '-';
+            const ketVal = String(it.printNote || it.keterangan || '').trim();
+            return `
+              <tr>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${localNo}.</td>
+                <td style="border:1px solid #000;padding:4px 8px;text-align:center;">${escHtml(it.name)}</td>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${escHtml(unitLabel)}</td>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${qty}</td>
+                <td style="border:1px solid #000;padding:4px 8px;text-align:center;">${escHtml(numberToTerbilangId(qty))}</td>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:center;">
+                  <div class="sp-ket-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-item-idx="${globalIdx}" data-placeholder="Ketik keterangan..." onblur="saveSpPrintNotes('${safePoId}', false)">${escHtml(ketVal)}</div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+          sheetBodyHtml = `
+            <div style="text-align:center;margin-bottom:12px;">
+              <div style="font-size:13.5px;font-weight:700;text-decoration:underline;text-transform:uppercase;">SURAT PESANAN ${escHtml(pharmName)}</div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;font-size:12px;line-height:1.45;">
+              <div>
+                <div style="font-weight:700;text-decoration:underline;">SP REGULER</div>
+                <div>
+                  <div class="sp-ket-editable sp-num-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-sheet-idx="${sheetIdx}" data-placeholder="No. Surat..." onblur="saveSpPrintNotes('${safePoId}', false)" style="display:inline-block;min-width:160px;padding:1px 4px;margin-left:-4px;">${escHtml(sheetPoNo)}</div>
+                </div>
+              </div>
+              <div style="min-width:210px;">
+                <div>
+                  <div class="sp-ket-editable sp-date-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-placeholder="Tanggal (boleh dikosongkan)..." onblur="saveSpPrintNotes('${safePoId}', false, this)" style="display:inline-block;min-width:150px;padding:1px 4px;margin-left:-4px;">${escHtml(printDateVal)}</div>
+                </div>
+                <div>Kepada Yth :</div>
+                <div style="font-weight:700;padding-top:2px;">${escHtml(supName)}</div>
+              </div>
+            </div>
+
+            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+              <thead>
+                <tr>
+                  <th style="border:1px solid #000;padding:5px 6px;text-align:center;width:38px;font-weight:700;">No.</th>
+                  <th style="border:1px solid #000;padding:5px 8px;text-align:center;font-weight:700;">Nama Obat</th>
+                  <th style="border:1px solid #000;padding:5px 6px;text-align:center;width:95px;font-weight:700;">Bentuk Sediaan</th>
+                  <th style="border:1px solid #000;padding:5px 6px;text-align:center;width:62px;font-weight:700;">Jumlah</th>
+                  <th style="border:1px solid #000;padding:5px 8px;text-align:center;width:130px;font-weight:700;">Terbilang</th>
+                  <th style="border:1px solid #000;padding:5px 8px;text-align:center;width:140px;font-weight:700;">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          `;
+        } else {
+          const rowsHtml = chunk.map(({ item: it, globalIdx, localNo }) => {
+            const qty = Number(it.qtyOrdered || 0);
+            const unitLabel = it.largestUnit || it.smallestUnit || '-';
+            const linkedMaster = (Array.isArray(masterItems) ? masterItems : []).find(
+              m => (it.masterId && m.id === it.masterId) || String(m.name || '').trim().toLowerCase() === String(it.name || '').trim().toLowerCase()
+            );
+            const zatAktif = String((linkedMaster && linkedMaster.activeIngredient) || it.activeIngredient || it.zatAktif || '').trim() || '-';
+            const hasSavedNote = Object.prototype.hasOwnProperty.call(it, 'printNote') || Object.prototype.hasOwnProperty.call(it, 'keterangan');
+            const ketVal = hasSavedNote ? String(it.printNote ?? it.keterangan ?? '').trim() : numberToTerbilangId(qty);
+            return `
+              <tr>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${localNo}.</td>
+                <td style="border:1px solid #000;padding:4px 8px;text-align:center;">${escHtml(it.name)}</td>
+                <td style="border:1px solid #000;padding:4px 8px;text-align:center;">${escHtml(zatAktif)}</td>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${escHtml(unitLabel)}</td>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${qty}</td>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:center;">
+                  <div class="sp-ket-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-item-idx="${globalIdx}" data-placeholder="Ketik keterangan..." onblur="saveSpPrintNotes('${safePoId}', false)">${escHtml(ketVal)}</div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+          sheetBodyHtml = `
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;">
+              <div style="width:165px;flex-shrink:0;"></div>
+              <div style="flex:1;text-align:center;">
+                <div style="font-size:13.5px;font-weight:700;text-decoration:underline;">${spConfig.title}</div>
+                <div style="font-size:12.5px;font-weight:700;margin-top:2px;">No SP: <span class="sp-ket-editable sp-num-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-sheet-idx="${sheetIdx}" data-placeholder="No. Surat..." onblur="saveSpPrintNotes('${safePoId}', false)" style="display:inline-block;min-width:150px;padding:1px 4px;">${escHtml(sheetPoNo)}</span></div>
+              </div>
+              <div style="width:165px;flex-shrink:0;text-align:right;font-size:12px;padding-top:1px;">
+                <div class="sp-ket-editable sp-date-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-placeholder="Tanggal (boleh dikosongkan)..." onblur="saveSpPrintNotes('${safePoId}', false, this)" style="display:inline-block;min-width:135px;text-align:right;padding:1px 4px;">${escHtml(printDateVal)}</div>
+              </div>
+            </div>
+
+            <table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.4;margin-bottom:10px;">
+              <tr><td style="width:185px;padding:1px 0;">Yang bertanda tangan dibawah ini</td><td style="width:12px;padding:1px 0;">:</td><td style="padding:1px 0;"></td></tr>
+              <tr><td style="padding:1px 0;">Nama</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(apjName)}</td></tr>
+              <tr><td style="padding:1px 0;vertical-align:top;">Alamat lengkap</td><td style="padding:1px 0;vertical-align:top;">:</td><td style="padding:1px 0;">${escHtml(pharmAddress)}</td></tr>
+              <tr><td style="padding:1px 0;">Jabatan</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">Apoteker Penanggung Jawab</td></tr>
+            </table>
+
+            <table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.4;margin-bottom:10px;">
+              <tr><td style="width:185px;padding:1px 0;">Mengajukan permohonan Kepada</td><td style="width:12px;padding:1px 0;">:</td><td style="padding:1px 0;"></td></tr>
+              <tr><td style="padding:1px 0;">${spConfig.supNameLabel}</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(supName)}</td></tr>
+              <tr><td style="padding:1px 0;vertical-align:top;">${spConfig.supAddrLabel}</td><td style="padding:1px 0;vertical-align:top;">:</td><td style="padding:1px 0;">${escHtml(supAddress)}</td></tr>
+              <tr><td style="padding:1px 0;">${spConfig.supPhoneLabel}</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(supPhone)}</td></tr>
+            </table>
+
+            <div style="font-size:12px;margin-bottom:6px;">${spConfig.introItems}</div>
+
+            <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px;">
+              <thead>
+                <tr>
+                  <th style="border:1px solid #000;padding:4px 6px;text-align:center;width:38px;font-weight:700;">No.</th>
+                  <th style="border:1px solid #000;padding:4px 8px;text-align:center;font-weight:700;">Nama Barang</th>
+                  <th style="border:1px solid #000;padding:4px 8px;text-align:center;font-weight:700;">Zat Aktif</th>
+                  <th style="border:1px solid #000;padding:4px 6px;text-align:center;width:78px;font-weight:700;">Satuan</th>
+                  <th style="border:1px solid #000;padding:4px 6px;text-align:center;width:68px;font-weight:700;">Jumlah</th>
+                  <th style="border:1px solid #000;padding:4px 8px;text-align:center;width:130px;font-weight:700;">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          `;
+
+          sheetFooterExtraHtml = `
+            <div style="font-size:12px;margin-bottom:4px;">${spConfig.footerIntro}</div>
+            <table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.4;">
+              <tr><td style="width:185px;padding:1px 0;">Nama Sarana</td><td style="width:12px;padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(pharmName)}</td></tr>
+              <tr><td style="padding:1px 0;vertical-align:top;">Alamat Lengkap</td><td style="padding:1px 0;vertical-align:top;">:</td><td style="padding:1px 0;">${escHtml(pharmAddress)}</td></tr>
+              <tr><td style="padding:1px 0;">Nomor Izin Sarana</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(pharmSia)}</td></tr>
+            </table>
+          `;
+        }
+
+        const notesHtml = po.notes
+          ? `<div style="font-size:11px;margin-top:8px;"><strong>Catatan:</strong> ${escHtml(po.notes)}</div>`
+          : '';
+
+        return `
+          <div class="sp-print-sheet ${_activeSpPaperSize === 'F4' ? 'sp-paper-f4' : ''}" style="font-family:'Times New Roman', Times, serif;color:#000;">
+            <div class="sp-sheet-main">
+              ${sheetBadgeHtml}
+              ${kopSuratHtml}
+              ${sheetBodyHtml}
+            </div>
+            <div class="sp-sheet-footer">
+              ${sheetFooterExtraHtml}
+              ${notesHtml}
+              ${signatureHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const toolbarHtml = `
+        <div class="no-print" style="margin-bottom:14px;padding:12px 14px;border-radius:14px;background:#FFFBEB;border:1px solid #FDE68A;font-family:'Inter',sans-serif;font-size:11.5px;color:#78350F;space-y:8px;">
+          <div style="margin-bottom:10px;line-height:1.45;">
+            Total <strong>${totalSheets} lembar SP</strong> (No. Surat berbeda di tiap lembar, penuh per lembar, kop surat di tiap halaman &amp; No. urut mulai dari 1). Klik <strong>No. Surat</strong>, <strong>Tanggal</strong>, atau <strong>Keterangan</strong> untuk edit.
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <select onchange="changeSpPaperSize('${safePoId}', this.value)" style="padding:6px 10px;border-radius:10px;background:#ffffff;color:#124E96;font-weight:700;font-size:11.5px;border:1px solid #93C5FD;cursor:pointer;outline:none;">
+              <option value="A4" ${_activeSpPaperSize === 'A4' ? 'selected' : ''}>Full Kertas A4 (210 × 297 mm)</option>
+              <option value="F4" ${_activeSpPaperSize === 'F4' ? 'selected' : ''}>Full Kertas F4 / Folio (215 × 330 mm)</option>
+            </select>
+            <select onchange="changeSpItemsPerSheet('${safePoId}', this.value)" style="padding:6px 10px;border-radius:10px;background:#ffffff;color:#1e293b;font-weight:700;font-size:11.5px;border:1px solid #cbd5e1;cursor:pointer;outline:none;">
+              <option value="AUTO" ${_activeSpPerSheetMode === 'AUTO' ? 'selected' : ''}>Otomatis Full Lembar (${_activeSpPaperSize})</option>
+              <option value="5" ${String(_activeSpPerSheetMode) === '5' ? 'selected' : ''}>5 item / lembar</option>
+              <option value="10" ${String(_activeSpPerSheetMode) === '10' ? 'selected' : ''}>10 item / lembar</option>
+              <option value="15" ${String(_activeSpPerSheetMode) === '15' ? 'selected' : ''}>15 item / lembar</option>
+              <option value="20" ${String(_activeSpPerSheetMode) === '20' ? 'selected' : ''}>20 item / lembar</option>
+              <option value="25" ${String(_activeSpPerSheetMode) === '25' ? 'selected' : ''}>25 item / lembar</option>
+              <option value="30" ${String(_activeSpPerSheetMode) === '30' ? 'selected' : ''}>30 item / lembar</option>
+              ${(_activeSpPerSheetMode !== 'AUTO' && !['5','10','15','20','25','30'].includes(String(_activeSpPerSheetMode))) ? `<option value="${escHtml(_activeSpPerSheetMode)}" selected>${escHtml(_activeSpPerSheetMode)} item / lembar (Kustom)</option>` : '<option value="CUSTOM">Atur Manual...</option>'}
+            </select>
+            <div style="display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border-radius:10px;background:#ffffff;border:1px solid #cbd5e1;">
+              <span style="font-size:11px;font-weight:700;color:#475569;padding:0 2px;">Atur:</span>
+              <button type="button" onclick="stepSpItemsPerSheet('${safePoId}', -1)" title="Kurangi 1 item/lembar" style="width:22px;height:22px;border-radius:6px;background:#F2F7FC;border:1px solid #D5E5F4;color:#124E96;font-weight:800;font-size:13px;line-height:1;cursor:pointer;">−</button>
+              <input id="sp-custom-items-input" type="number" min="1" max="200" value="${itemsPerSheet}"
+                onchange="applyCustomSpItemsPerSheet('${safePoId}', this.value)"
+                onkeydown="if(event.key==='Enter'){event.preventDefault(); applyCustomSpItemsPerSheet('${safePoId}', this.value);}"
+                title="Ketik jumlah item per lembar (1-200) lalu tekan Enter"
+                style="width:46px;padding:2px 4px;border-radius:6px;border:1px solid #cbd5e1;text-align:center;font-weight:800;font-size:11.5px;color:#124E96;outline:none;" />
+              <button type="button" onclick="stepSpItemsPerSheet('${safePoId}', 1)" title="Tambah 1 item/lembar" style="width:22px;height:22px;border-radius:6px;background:#F2F7FC;border:1px solid #D5E5F4;color:#124E96;font-weight:800;font-size:13px;line-height:1;cursor:pointer;">+</button>
+              <span style="font-size:10.5px;font-weight:600;color:#64748b;padding-right:2px;">item/lembar</span>
+            </div>
+            <button type="button" onclick="clearSpPrintDate('${safePoId}')" style="padding:6px 12px;border-radius:10px;background:#ffffff;color:#334155;font-weight:700;font-size:11.5px;border:1px solid #cbd5e1;cursor:pointer;">Kosongkan Tanggal</button>
+            <button type="button" onclick="clearAllSpPrintNotes('${safePoId}')" style="padding:6px 12px;border-radius:10px;background:#ffffff;color:#334155;font-weight:700;font-size:11.5px;border:1px solid #cbd5e1;cursor:pointer;">Kosongkan Keterangan</button>
+            <button type="button" onclick="saveSpPrintNotes('${safePoId}', true)" style="padding:6px 14px;border-radius:10px;background:#15803D;color:#ffffff;font-weight:700;font-size:11.5px;border:none;cursor:pointer;">Simpan Perubahan</button>
+          </div>
+        </div>
+      `;
+
       document.getElementById('print-area').innerHTML = `
-        <div style="font-family:'Times New Roman', Times, serif;color:#000;padding:6px 10px;">
-          ${kopSuratHtml}
-          ${bodyHtml}
-          ${po.notes ? `<div style="font-size:11px;margin-top:10px;"><strong>Catatan:</strong> ${escHtml(po.notes)}</div>` : ''}
-          ${signatureHtml}
+        <div class="sp-multi-sheet-container">
+          ${toolbarHtml}
+          ${sheetsHtml}
         </div>
       `;
       document.getElementById('document-print-modal').classList.remove('hidden');

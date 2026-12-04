@@ -5219,34 +5219,15 @@
     }
 
     function getDefaultMasterItems() {
-      return [
-        { id: 'mst-1', code: '159501', name: 'Paracetamol 500mg (Sanmol)', midCode: 'OBT-PAT', largestUnit: 'BOX', smallestUnit: 'Strip', conversion: 10, manufacturer: 'PT Sanbe Farma', subCategory: 'OBAT', drugClass: 'Bebas', status: 'Aktif' },
-        { id: 'mst-2', code: '159502', name: 'Amoxicillin 500mg Kaplet', midCode: 'OBT-GEN', largestUnit: 'BOX', smallestUnit: 'Strip', conversion: 10, manufacturer: 'PT Kimia Farma Tbk', subCategory: 'OBAT', drugClass: 'Keras', status: 'Aktif' },
-        { id: 'mst-3', code: '159503', name: 'OBH Combi Batuk Berdahak 100ml', midCode: 'OBT-OTC', largestUnit: 'Botol', smallestUnit: 'Botol', conversion: 1, manufacturer: 'PT Combiphar', subCategory: 'OBAT', drugClass: 'Bebas Terbatas', status: 'Aktif' },
-        { id: 'mst-4', code: '159504', name: 'Vitamin C 500mg (Enervon-C)', midCode: 'VIT-SUP', largestUnit: 'BOX', smallestUnit: 'Strip', conversion: 25, manufacturer: 'PT Darya-Varia Laboratoria', subCategory: 'Suplemen & Vitamin', drugClass: 'Suplemen/Vitamin', status: 'Aktif' },
-        { id: 'mst-5', code: '159505', name: 'Cetirizine 10mg Tablet', midCode: 'OBT-GEN', largestUnit: 'BOX', smallestUnit: 'Strip', conversion: 5, manufacturer: 'PT Dexa Medica', subCategory: 'OBAT', drugClass: 'Keras', status: 'Aktif' },
-        { id: 'mst-6', code: '159506', name: 'Amlodipine 5mg Tablet', midCode: 'OBT-GEN', largestUnit: 'BOX', smallestUnit: 'Strip', conversion: 3, manufacturer: 'PT Kimia Farma Tbk', subCategory: 'OBAT', drugClass: 'Keras', status: 'Aktif' }
-      ];
+      return [];
     }
 
     function getDefaultInventory() {
-      return [
-        { id: 'med-1', name: 'Paracetamol 500mg (Sanmol)', category: 'Bebas', unit: 'Strip', batch: 'BTH-2409A', expiry: '2027-08-15', buyPrice: 6000, sellPrice: 8000, stock: 45, minStock: 15, supplier: 'PT Bina San Prima' },
-        { id: 'med-2', name: 'Amoxicillin 500mg Kaplet', category: 'Keras', unit: 'Strip', batch: 'BTH-2411C', expiry: '2027-05-20', buyPrice: 9500, sellPrice: 12500, stock: 28, minStock: 10, supplier: 'PT Kimia Farma Trading & Distribution' },
-        { id: 'med-3', name: 'OBH Combi Batuk Berdahak 100ml', category: 'Bebas Terbatas', unit: 'Botol', batch: 'BTH-2402X', expiry: '2026-12-28', buyPrice: 15500, sellPrice: 20000, stock: 8, minStock: 10, supplier: 'PT Enseval Putera Megatrading Tbk' },
-        { id: 'med-4', name: 'Vitamin C 500mg (Enervon-C)', category: 'Suplemen/Vitamin', unit: 'Strip', batch: 'BTH-2501V', expiry: '2028-02-10', buyPrice: 21000, sellPrice: 27000, stock: 34, minStock: 12, supplier: 'PT Anugrah Argon Medica' },
-        { id: 'med-5', name: 'Cetirizine 10mg Tablet', category: 'Keras', unit: 'Strip', batch: 'BTH-2406K', expiry: '2027-03-14', buyPrice: 5000, sellPrice: 7500, stock: 6, minStock: 10, supplier: 'PT Anugrah Argon Medica' },
-        { id: 'med-6', name: 'Amlodipine 5mg Tablet', category: 'Keras', unit: 'Strip', batch: 'BTH-2503M', expiry: '2027-11-30', buyPrice: 8000, sellPrice: 11000, stock: 22, minStock: 10, supplier: 'PT Kimia Farma Trading & Distribution' }
-      ];
+      return [];
     }
 
     function getDefaultSuppliers() {
-      return [
-        { id: 'sup-1', name: 'PT Bina San Prima', contact: 'Andi Wijaya', phone: '0812-8890-1122', address: 'Kawasan Industri Pulogadung, Jakarta' },
-        { id: 'sup-2', name: 'PT Kimia Farma Trading & Distribution', contact: 'Siti Nurhaliza', phone: '0813-7741-9900', address: 'Jl. Budi Utomo No. 1, Jakarta Pusat' },
-        { id: 'sup-3', name: 'PT Enseval Putera Megatrading Tbk', contact: 'Hendra Gunawan', phone: '0811-9023-4411', address: 'Jl. Pulo Lentut No. 10, Jakarta Timur' },
-        { id: 'sup-4', name: 'PT Anugrah Argon Medica', contact: 'Dewi Lestari', phone: '0815-6621-7788', address: 'Titan Center Bintaro, Tangerang Selatan' }
-      ];
+      return [];
     }
 
     function loadState(key, fallback) {
@@ -5314,14 +5295,14 @@
       users = getDefaultUsers();
       saveState(STORAGE_KEYS.USERS, users);
     }
-    if (!Array.isArray(inventory) || inventory.length === 0) {
-      inventory = getDefaultInventory();
+    if (!Array.isArray(inventory)) {
+      inventory = [];
     }
-    if (!Array.isArray(masterItems) || masterItems.length === 0) {
-      masterItems = getDefaultMasterItems();
+    if (!Array.isArray(masterItems)) {
+      masterItems = [];
     }
-    if (!Array.isArray(suppliers) || suppliers.length === 0) {
-      suppliers = getDefaultSuppliers();
+    if (!Array.isArray(suppliers)) {
+      suppliers = [];
     }
     if (!settings || typeof settings !== 'object') {
       settings = getDefaultSettings();

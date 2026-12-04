@@ -4334,15 +4334,19 @@
             <div id="med-supplier-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-[#D5E5F4] rounded-xl shadow-xl max-h-48 overflow-y-auto custom-scroll z-30 divide-y divide-slate-100"></div>
           </div>
           <div>
-            <label class="block font-semibold mb-1">Harga Beli / HNA (Rp) *</label>
-            <input id="med-buy-price" type="text" inputmode="numeric" required oninput="autoCalculateSellPriceFromMargin()" class="currency-input w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-right" />
+            <div class="flex items-center justify-between mb-1 gap-1">
+              <label class="font-semibold">Harga Beli / HNA (Rp) *</label>
+              <button type="button" onclick="autoCalculateBuyPriceFromSell(true)" id="med-calc-buy-btn" class="text-[10px] font-bold text-[#3F9B46] hover:underline shrink-0">Dari Jual (-25%)</button>
+            </div>
+            <input id="med-buy-price" type="text" inputmode="numeric" required placeholder="Isi harga beli..." oninput="onMedicinePriceInput('buy')" class="currency-input w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-right" />
           </div>
           <div class="sm:col-span-2">
-            <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center justify-between mb-1 gap-1">
               <label class="font-semibold">Harga Jual (Rp) *</label>
-              <button type="button" onclick="autoCalculateSellPriceFromMargin()" id="med-apply-margin-btn" class="text-[10px] font-bold text-[#124E96] hover:underline">+ Margin 25%</button>
+              <button type="button" onclick="autoCalculateSellPriceFromMargin(true)" id="med-apply-margin-btn" class="text-[10px] font-bold text-[#124E96] hover:underline shrink-0">+ Margin 25%</button>
             </div>
-            <input id="med-sell-price" type="text" inputmode="numeric" required class="currency-input w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-right text-[#124E96]" />
+            <input id="med-sell-price" type="text" inputmode="numeric" required placeholder="Isi harga jual..." oninput="onMedicinePriceInput('sell')" class="currency-input w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-right text-[#124E96]" />
+            <p class="text-[10.5px] text-slate-500 mt-1">Isi salah satu (Harga Beli atau Harga Jual), yang lainnya terisi otomatis sesuai margin dan tetap bisa diubah manual.</p>
           </div>
           <div>
             <label class="block font-semibold mb-1">Stok Tersedia *</label>
@@ -7622,13 +7626,21 @@ function renderDashboardCharts() {
         if (buyEl && !buyEl.value) buyEl.value = refInv.buyPrice ? formatNumberDots(refInv.buyPrice) : '';
         if (sellEl && !sellEl.value) sellEl.value = refInv.sellPrice ? formatNumberDots(refInv.sellPrice) : '';
       }
+      medBuyManualEdited = parseRupiahInput(buyEl?.value) > 0;
+      medSellManualEdited = parseRupiahInput(sellEl?.value) > 0;
 
       document.getElementById('med-master-dropdown')?.classList.add('hidden');
     }
 
+    let medBuyManualEdited = false;
+    let medSellManualEdited = false;
+
     function openMedicineModal(medId = null) {
       const margin = Number(settings.profitMargin ?? 25);
-      document.getElementById('med-apply-margin-btn').textContent = `+ Margin ${margin}%`;
+      const applyBtn = document.getElementById('med-apply-margin-btn');
+      if (applyBtn) applyBtn.textContent = `+ Margin ${margin}%`;
+      const calcBuyBtn = document.getElementById('med-calc-buy-btn');
+      if (calcBuyBtn) calcBuyBtn.textContent = `Dari Jual (-${margin}%)`;
       document.getElementById('med-master-dropdown')?.classList.add('hidden');
       const badge = document.getElementById('med-master-badge');
 
@@ -7646,8 +7658,10 @@ function renderDashboardCharts() {
         document.getElementById('med-batch').value = m.batch;
         document.getElementById('med-expiry').value = m.expiry;
         document.getElementById('med-supplier').value = m.supplier || '';
-        document.getElementById('med-buy-price').value = formatNumberDots(m.buyPrice);
-        document.getElementById('med-sell-price').value = formatNumberDots(m.sellPrice);
+        document.getElementById('med-buy-price').value = m.buyPrice ? formatNumberDots(m.buyPrice) : '';
+        document.getElementById('med-sell-price').value = m.sellPrice ? formatNumberDots(m.sellPrice) : '';
+        medBuyManualEdited = Number(m.buyPrice || 0) > 0;
+        medSellManualEdited = Number(m.sellPrice || 0) > 0;
         document.getElementById('med-stock').value = m.stock;
         document.getElementById('med-min-stock').value = m.minStock;
         document.getElementById('med-note').value = '';
@@ -7674,6 +7688,8 @@ function renderDashboardCharts() {
         document.getElementById('med-supplier').value = '';
         document.getElementById('med-buy-price').value = '';
         document.getElementById('med-sell-price').value = '';
+        medBuyManualEdited = false;
+        medSellManualEdited = false;
         document.getElementById('med-stock').value = 0;
         document.getElementById('med-min-stock').value = 10;
         document.getElementById('med-note').value = '';
@@ -7688,11 +7704,61 @@ function renderDashboardCharts() {
       document.getElementById('medicine-modal').classList.add('hidden');
     }
 
-    function autoCalculateSellPriceFromMargin() {
+    function onMedicinePriceInput(source) {
+      const buyEl = document.getElementById('med-buy-price');
+      const sellEl = document.getElementById('med-sell-price');
+      if (!buyEl || !sellEl) return;
+
+      const buy = parseRupiahInput(buyEl.value);
+      const sell = parseRupiahInput(sellEl.value);
+      const margin = Math.max(0, Number(settings.profitMargin ?? 25));
+      const factor = 1 + (margin / 100);
+
+      if (source === 'buy') {
+        if (buy > 0) {
+          medBuyManualEdited = true;
+          if (!medSellManualEdited || sell <= 0) {
+            sellEl.value = formatNumberDots(Math.round(buy * factor));
+            medSellManualEdited = false;
+          }
+        } else {
+          medBuyManualEdited = false;
+          if (!medSellManualEdited) {
+            sellEl.value = '';
+          }
+        }
+      } else if (source === 'sell') {
+        if (sell > 0) {
+          medSellManualEdited = true;
+          if (!medBuyManualEdited || buy <= 0) {
+            buyEl.value = formatNumberDots(Math.round(sell / factor));
+            medBuyManualEdited = false;
+          }
+        } else {
+          medSellManualEdited = false;
+          if (!medBuyManualEdited) {
+            buyEl.value = '';
+          }
+        }
+      }
+    }
+
+    function autoCalculateSellPriceFromMargin(force = true) {
       const buy = parseRupiahInput(document.getElementById('med-buy-price')?.value);
-      const margin = Number(settings.profitMargin ?? 25);
+      const margin = Math.max(0, Number(settings.profitMargin ?? 25));
       if (buy > 0) {
         document.getElementById('med-sell-price').value = formatNumberDots(Math.round(buy * (1 + margin / 100)));
+        if (force) medSellManualEdited = false;
+      }
+    }
+
+    function autoCalculateBuyPriceFromSell(force = true) {
+      const sell = parseRupiahInput(document.getElementById('med-sell-price')?.value);
+      const margin = Math.max(0, Number(settings.profitMargin ?? 25));
+      const factor = 1 + (margin / 100);
+      if (sell > 0 && factor > 0) {
+        document.getElementById('med-buy-price').value = formatNumberDots(Math.round(sell / factor));
+        if (force) medBuyManualEdited = false;
       }
     }
 
@@ -7720,8 +7786,18 @@ function renderDashboardCharts() {
         batch: batchVal,
         expiry: document.getElementById('med-expiry').value,
         supplier: document.getElementById('med-supplier').value.trim(),
-        buyPrice: parseRupiahInput(document.getElementById('med-buy-price').value),
-        sellPrice: parseRupiahInput(document.getElementById('med-sell-price').value),
+        buyPrice: (() => {
+          const b = parseRupiahInput(document.getElementById('med-buy-price').value);
+          const s = parseRupiahInput(document.getElementById('med-sell-price').value);
+          const factor = 1 + (Math.max(0, Number(settings.profitMargin ?? 25)) / 100);
+          return b > 0 ? b : (s > 0 ? Math.round(s / factor) : 0);
+        })(),
+        sellPrice: (() => {
+          const b = parseRupiahInput(document.getElementById('med-buy-price').value);
+          const s = parseRupiahInput(document.getElementById('med-sell-price').value);
+          const factor = 1 + (Math.max(0, Number(settings.profitMargin ?? 25)) / 100);
+          return s > 0 ? s : (b > 0 ? Math.round(b * factor) : 0);
+        })(),
         stock: Number(document.getElementById('med-stock').value),
         minStock: Number(document.getElementById('med-min-stock').value)
       };
@@ -16534,6 +16610,10 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         if (buy > 0) {
           const nextMargin = Math.max(0, Math.round(((sell - buy) / buy) * 1000) / 10);
           marginEl.value = nextMargin;
+        } else if (sell > 0) {
+          const margin = Math.max(0, Number(marginEl.value !== '' ? marginEl.value : (settings.profitMargin ?? 25)));
+          const computedBuy = Math.round(sell / (1 + margin / 100));
+          buyEl.value = formatNumberDots(computedBuy);
         }
         if (sDiscEl && sPriceEl && String(sDiscEl.value).trim() !== '' && Number(sDiscEl.value) > 0) {
           const disc = Math.min(100, Math.max(0, Number(sDiscEl.value)));

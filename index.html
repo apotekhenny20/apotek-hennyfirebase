@@ -38,7 +38,7 @@
     };
   </script>
   <style>
-    html, body { max-width: 100%; overflow-x: hidden; }
+    html, body { max-width: 100%; overflow-x: clip; }
     body { font-family: 'Inter', sans-serif; background-color: #F2F7FC; color: #1e293b; }
     @media (max-width: 1023px) {
       #app-sidebar {
@@ -882,13 +882,13 @@
   </section>
 
   <!-- ==================== VIEW 2: MAIN APPLICATION ==================== -->
-  <div id="app-shell" class="hidden min-h-screen w-full max-w-full overflow-x-hidden flex flex-col lg:flex-row">
+  <div id="app-shell" class="hidden min-h-screen w-full max-w-full overflow-x-clip flex flex-col lg:flex-row lg:items-start">
 
     <!-- Mobile Backdrop -->
     <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="hidden fixed inset-0 bg-slate-900/40 z-30 lg:hidden"></div>
 
     <!-- Sidebar -->
-    <aside id="app-sidebar" class="fixed lg:sticky inset-y-0 left-0 z-40 h-[100dvh] lg:h-screen w-[82vw] max-w-[300px] lg:w-72 bg-white border-r border-[#D5E5F4] shadow-xl lg:shadow-sm flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
+    <aside id="app-sidebar" class="fixed lg:sticky inset-y-0 lg:top-0 left-0 z-40 h-[100dvh] lg:h-screen lg:self-start w-[82vw] max-w-[300px] lg:w-72 bg-white border-r border-[#D5E5F4] shadow-xl lg:shadow-sm flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
       <div class="flex flex-col h-full overflow-hidden">
         <!-- Brand Header -->
         <div class="px-4 py-4 bg-gradient-to-br from-[#F2F7FC] via-white to-[#E6F4EA]/70 border-b border-[#D5E5F4]">

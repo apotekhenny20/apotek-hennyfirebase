@@ -1625,7 +1625,7 @@
 
         <div class="bg-white rounded-3xl p-5 border border-[#D5E5F4] space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input id="inv-search" type="search" oninput="renderInventoryTable()" placeholder="Cari nama obat, batch, atau supplier..."
+            <input id="inv-search" type="search" oninput="renderInventoryTable()" placeholder="Cari nama obat, batch, supplier, atau pabrik..."
               class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#124E96]" />
             <select id="inv-category-filter" onchange="renderInventoryTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white outline-none">
               <option value="ALL">Semua Golongan</option>
@@ -1648,20 +1648,24 @@
             </select>
           </div>
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[1020px]">
+          <div class="overflow-x-auto custom-scroll border border-slate-200 rounded-2xl">
+            <table class="w-full text-left border-collapse min-w-[1470px]">
               <thead>
-                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                <tr class="bg-slate-600 text-white text-[10.5px] font-bold uppercase tracking-wider">
                   <th class="py-3 px-3 text-center w-12">No</th>
-                  <th class="py-3 px-3">Nama Obat &amp; Satuan</th>
+                  <th class="py-3 px-3 min-w-[200px]">Nama Obat</th>
                   <th class="py-3 px-3">Golongan</th>
-                  <th class="py-3 px-3">Batch &amp; ED</th>
-                  <th class="py-3 px-3">Supplier (PBF)</th>
+                  <th class="py-3 px-3">Nomor Batch</th>
+                  <th class="py-3 px-3 text-center">Tanggal ED</th>
+                  <th class="py-3 px-3 min-w-[150px]">Supplier (PBF)</th>
+                  <th class="py-3 px-3 min-w-[130px]">Pabrik</th>
                   <th class="py-3 px-3 text-right">Harga Beli</th>
                   <th class="py-3 px-3 text-right">Harga Jual</th>
-                  <th class="py-3 px-3 text-center">Stok</th>
+                  <th class="py-3 px-3 text-center">Stok Tersedia</th>
+                  <th class="py-3 px-3 text-center">Satuan Terkecil</th>
+                  <th class="py-3 px-3 text-center min-w-[140px]">Perencanaan Stok Pengadaan</th>
                   <th class="py-3 px-3 text-center">Status</th>
-                  <th class="py-3 px-3 text-center">Aksi</th>
+                  <th class="py-3 px-3 text-center w-20">Aksi</th>
                 </tr>
               </thead>
               <tbody id="inventory-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
@@ -1907,7 +1911,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
           <div>
             <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="clipboard-list" class="page-header-icon w-6 h-6 shrink-0"></i><span>Pengadaan Obat (Defekta)</span></h2>
-            <p class="text-xs text-slate-500 mt-1">Perencanaan pemesanan otomatis berdasarkan <strong>Stok Minimal</strong> yang dibutuhkan per item</p>
+            <p class="text-xs text-slate-500 mt-1">Perencanaan pemesanan otomatis berdasarkan <strong>Perencanaan Stok Pengadaan</strong> yang dibutuhkan per item</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 self-start">
             <button type="button" onclick="printDefektaReport()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5">
@@ -1921,9 +1925,9 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           <div class="bg-white rounded-2xl p-4 border border-[#D5E5F4]">
-            <p class="text-[11px] font-bold text-slate-500">Item Di Bawah Stok Minimal</p>
+            <p class="text-[11px] font-bold text-slate-500">Item Di Bawah Perencanaan Stok</p>
             <p id="proc-kpi-below" class="text-xl font-extrabold text-amber-700 mt-1">0 Item</p>
-            <p class="text-[10.5px] text-slate-400 mt-0.5">Sisa stok &le; batas stok minimal</p>
+            <p class="text-[10.5px] text-slate-400 mt-0.5">Sisa stok &le; perencanaan stok pengadaan</p>
           </div>
           <div class="bg-white rounded-2xl p-4 border border-[#D5E5F4]">
             <p class="text-[11px] font-bold text-slate-500">Item Stok Kosong (0)</p>
@@ -1952,18 +1956,18 @@
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Filter Status Kebutuhan</label>
               <select id="proc-filter-mode" onchange="renderProcurementTable()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold outline-none focus:border-[#124E96]">
-                <option value="NEEDED">Perlu Dipesan (Stok &le; Minimal)</option>
+                <option value="NEEDED">Perlu Dipesan (Stok &le; Perencanaan)</option>
                 <option value="EMPTY">Hanya Stok Habis (0)</option>
                 <option value="ALL">Tampilkan Semua Obat</option>
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Target Stok Ideal (Kelipatan Min. Stok)</label>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Target Stok Ideal (Kelipatan Perencanaan)</label>
               <select id="proc-target-multiplier" onchange="recalcAllProcurementSuggestions()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold outline-none focus:border-[#124E96]">
-                <option value="1">1x Stok Minimal (Tutup Kekurangan)</option>
-                <option value="1.5">1,5x Stok Minimal (Buffer 50%)</option>
-                <option value="2" selected>2x Stok Minimal (Stok Aman 2 Periode)</option>
-                <option value="3">3x Stok Minimal (Stok Aman 3 Periode)</option>
+                <option value="1">1x Perencanaan Stok Pengadaan (Tutup Kekurangan)</option>
+                <option value="1.5">1,5x Perencanaan Stok Pengadaan (Buffer 50%)</option>
+                <option value="2" selected>2x Perencanaan Stok Pengadaan (Stok Aman 2 Periode)</option>
+                <option value="3">3x Perencanaan Stok Pengadaan (Stok Aman 3 Periode)</option>
               </select>
             </div>
             <div>
@@ -1983,7 +1987,7 @@
                   </th>
                   <th class="py-2.5 px-3 min-w-[200px]">NAMA OBAT &amp; SUPPLIER</th>
                   <th class="py-2.5 px-2.5 text-center">STOK SAAT INI</th>
-                  <th class="py-2.5 px-2.5 text-center w-24">STOK MINIMAL</th>
+                  <th class="py-2.5 px-2.5 text-center min-w-[140px]">PERENCANAAN STOK PENGADAAN</th>
                   <th class="py-2.5 px-2.5 text-center">KEKURANGAN</th>
                   <th class="py-2.5 px-2.5 text-center">KONVERSI</th>
                   <th class="py-2.5 px-2.5 text-center w-28">JML DIPESAN</th>
@@ -2206,7 +2210,7 @@
             <div class="space-y-2">
               <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
                 <input id="rec-auto-update-price" type="checkbox" checked class="rounded text-[#124E96]" />
-                <span>Otomatis perbarui Harga Beli &amp; Harga Jual (berdasarkan Margin Default) di Inventaris</span>
+                <span>Otomatis perbarui Harga Beli (Harga Satuan + PPN) &amp; Harga Jual (Harga Beli + Margin Default) di Inventaris</span>
               </label>
               <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs bg-[#F2F7FC] border border-[#D5E5F4] rounded-xl px-3.5 py-2">
                 <span class="text-slate-600">Total Nilai SP: <strong id="rec-po-total-preview" class="text-slate-800">Rp 0</strong></span>
@@ -3515,7 +3519,7 @@
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Tarif PPN Default (%)</label>
-                  <input id="set-ppn" type="number" min="0" max="100" step="0.5" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold outline-none focus:border-[#124E96]" />
+                  <input id="set-ppn" type="number" min="0" max="100" step="0.5" oninput="updateMarginSimulation()" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold outline-none focus:border-[#124E96]" />
                 </div>
                 <div class="sm:col-span-2">
                   <label class="block text-xs font-semibold text-emerald-800 mb-1">Diskon Default Harga Khusus Pasien Tertentu (%)</label>
@@ -4424,26 +4428,42 @@
             <div id="med-supplier-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-[#D5E5F4] rounded-xl shadow-xl max-h-48 overflow-y-auto custom-scroll z-30 divide-y divide-slate-100"></div>
           </div>
           <div>
+            <label class="block font-semibold mb-1">Pabrik</label>
+            <input id="med-factory" list="md-factory-datalist" type="text" autocomplete="off" placeholder="Otomatis dari Master Data / ketik..."
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none focus:border-[#124E96]" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Harga Satuan (Rp)</label>
+            <input id="med-base-price" type="text" inputmode="numeric" placeholder="Isi harga satuan sebelum PPN..." oninput="onMedicinePriceInput('base')" class="currency-input w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-right outline-none focus:border-[#124E96]" />
+          </div>
+          <div>
             <div class="flex items-center justify-between mb-1 gap-1">
-              <label class="font-semibold">Harga Beli / HNA (Rp) *</label>
+              <label class="font-semibold">PPN (%)</label>
+              <span class="text-[10px] font-semibold text-slate-400">Default Pengaturan</span>
+            </div>
+            <input id="med-ppn-rate" type="number" min="0" max="100" step="0.5" value="11" oninput="onMedicinePriceInput('ppn')" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-right outline-none focus:border-[#124E96]" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1 gap-1">
+              <label class="font-semibold">Harga Beli (Rp) *</label>
               <button type="button" onclick="autoCalculateBuyPriceFromSell(true)" id="med-calc-buy-btn" class="text-[10px] font-bold text-[#3F9B46] hover:underline shrink-0">Dari Jual (-25%)</button>
             </div>
-            <input id="med-buy-price" type="text" inputmode="numeric" required placeholder="Isi harga beli..." oninput="onMedicinePriceInput('buy')" class="currency-input w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-right" />
+            <input id="med-buy-price" type="text" inputmode="numeric" required placeholder="Otomatis: Harga Satuan + PPN" oninput="onMedicinePriceInput('buy')" class="currency-input w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-right" />
           </div>
-          <div class="sm:col-span-2">
+          <div>
             <div class="flex items-center justify-between mb-1 gap-1">
               <label class="font-semibold">Harga Jual (Rp) *</label>
               <button type="button" onclick="autoCalculateSellPriceFromMargin(true)" id="med-apply-margin-btn" class="text-[10px] font-bold text-[#124E96] hover:underline shrink-0">+ Margin 25%</button>
             </div>
-            <input id="med-sell-price" type="text" inputmode="numeric" required placeholder="Isi harga jual..." oninput="onMedicinePriceInput('sell')" class="currency-input w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-right text-[#124E96]" />
-            <p class="text-[10.5px] text-slate-500 mt-1">Isi salah satu (Harga Beli atau Harga Jual), yang lainnya terisi otomatis sesuai margin dan tetap bisa diubah manual.</p>
+            <input id="med-sell-price" type="text" inputmode="numeric" required placeholder="Otomatis: Harga Beli + Keuntungan" oninput="onMedicinePriceInput('sell')" class="currency-input w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-right text-[#124E96]" />
           </div>
+          <p class="sm:col-span-2 text-[10.5px] text-slate-500 -mt-1.5">Rumus otomatis: <strong>Harga Beli = Harga Satuan + PPN</strong>, lalu <strong>Harga Jual = Harga Beli + Keuntungan (Margin)</strong>. Semua kolom tetap dapat diubah manual.</p>
           <div>
             <label class="block font-semibold mb-1">Stok Tersedia *</label>
             <input id="med-stock" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold" />
           </div>
           <div>
-            <label class="block font-semibold mb-1">Batas Stok Minimal (Sat. Terkecil) *</label>
+            <label class="block font-semibold mb-1">Perencanaan Stok Pengadaan (Sat. Terkecil) *</label>
             <input id="med-min-stock" type="number" min="0" value="10" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
           </div>
           <div class="sm:col-span-2">
@@ -7605,14 +7625,15 @@ function renderDashboardCharts() {
         const st = getMedicineStatus(m).code;
         const linkedMaster = masterItems.find(x => (x.name || '').toLowerCase() === (m.name || '').toLowerCase());
         const supName = (m.supplier || linkedMaster?.manufacturer || '').toLowerCase();
-        const matchQ = m.name.toLowerCase().includes(q) || (m.batch || '').toLowerCase().includes(q) || supName.includes(q);
+        const facName = (m.factory || linkedMaster?.factory || '').toLowerCase();
+        const matchQ = m.name.toLowerCase().includes(q) || (m.batch || '').toLowerCase().includes(q) || supName.includes(q) || facName.includes(q);
         const matchCat = cat === 'ALL' || m.category === cat;
         const matchSt = statusFilter === 'ALL' || st === statusFilter;
         return matchQ && matchCat && matchSt;
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">Tidak ada data obat yang sesuai filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="14" class="py-8 text-center text-slate-400">Tidak ada data obat yang sesuai filter.</td></tr>`;
         return;
       }
 
@@ -7620,23 +7641,22 @@ function renderDashboardCharts() {
         const st = getMedicineStatus(m);
         const linkedMaster = masterItems.find(x => (x.name || '').toLowerCase() === (m.name || '').toLowerCase());
         const supLabel = (m.supplier || '').trim() || (linkedMaster?.manufacturer || '').trim() || '-';
+        const factoryLabel = (m.factory || '').trim() || (linkedMaster?.factory || '').trim() || '-';
         return `
           <tr class="hover:bg-[#F2F7FC]/50 transition-colors">
             <td class="py-3 px-3 text-center font-mono font-bold text-slate-600">${idx + 1}</td>
-            <td class="py-3 px-3">
-              <p class="font-bold text-slate-900">${m.name}</p>
-              <p class="text-[11px] text-slate-500">Satuan: ${m.unit} • Min: ${m.minStock}</p>
-            </td>
-            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F2F7FC] text-[#124E96] border border-[#D5E5F4]">${m.category}</span></td>
-            <td class="py-3 px-3">
-              <p class="font-mono font-semibold">${m.batch}</p>
-              <p class="text-[11px] text-slate-500">ED: ${m.expiry}</p>
-            </td>
+            <td class="py-3 px-3 font-bold text-slate-900">${m.name}</td>
+            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F2F7FC] text-[#124E96] border border-[#D5E5F4]">${m.category || '-'}</span></td>
+            <td class="py-3 px-3 font-mono font-semibold text-slate-800">${m.batch || '-'}</td>
+            <td class="py-3 px-3 text-center font-mono text-slate-700">${m.expiry || '-'}</td>
             <td class="py-3 px-3 text-slate-700 font-medium">${supLabel}</td>
+            <td class="py-3 px-3 text-slate-700 font-medium">${factoryLabel}</td>
             <td class="py-3 px-3 text-right">${formatRupiah(m.buyPrice)}</td>
             <td class="py-3 px-3 text-right font-bold text-[#124E96]">${formatRupiah(m.sellPrice)}</td>
-            <td class="py-3 px-3 text-center font-extrabold">${m.stock}</td>
-            <td class="py-3 px-3 text-center"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${st.cls}">${st.label}</span></td>
+            <td class="py-3 px-3 text-center font-extrabold text-slate-900">${m.stock ?? 0}</td>
+            <td class="py-3 px-3 text-center font-medium text-slate-700">${m.unit || '-'}</td>
+            <td class="py-3 px-3 text-center font-semibold text-slate-600">${m.minStock ?? 0}</td>
+            <td class="py-3 px-3 text-center"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${st.cls}">${st.label}</span></td>
             <td class="py-3 px-3 text-center">
               <div class="inline-flex items-center gap-1">
                 <button onclick="openMedicineModal('${m.id}')" class="p-1.5 rounded-lg text-amber-700 hover:bg-amber-50" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
@@ -7737,6 +7757,10 @@ function renderDashboardCharts() {
       if (supEl) {
         supEl.value = (m.manufacturer || '').trim() || (refInv?.supplier || '');
       }
+      const facEl = document.getElementById('med-factory');
+      if (facEl) {
+        facEl.value = (m.factory || '').trim() || (refInv?.factory || '');
+      }
       if (refInv) {
         if (buyEl && !buyEl.value) buyEl.value = refInv.buyPrice ? formatNumberDots(refInv.buyPrice) : '';
         if (sellEl && !sellEl.value) sellEl.value = refInv.sellPrice ? formatNumberDots(refInv.sellPrice) : '';
@@ -7772,14 +7796,24 @@ function renderDashboardCharts() {
         document.getElementById('med-unit').value = m.unit;
         document.getElementById('med-batch').value = m.batch;
         document.getElementById('med-expiry').value = m.expiry;
-        document.getElementById('med-supplier').value = m.supplier || '';
+        document.getElementById('med-supplier').value = m.supplier || linkedMaster?.manufacturer || '';
+        const facElEdit = document.getElementById('med-factory');
+        if (facElEdit) facElEdit.value = m.factory || linkedMaster?.factory || '';
+        const defaultPpn = Math.max(0, Number(m.ppnRate ?? settings.ppnRate ?? 11));
+        const ppnElEdit = document.getElementById('med-ppn-rate');
+        if (ppnElEdit) ppnElEdit.value = defaultPpn;
+        const baseElEdit = document.getElementById('med-base-price');
+        if (baseElEdit) {
+          const baseVal = m.basePrice > 0 ? m.basePrice : (m.buyPrice > 0 ? Math.round(m.buyPrice / (1 + defaultPpn / 100)) : 0);
+          baseElEdit.value = baseVal > 0 ? formatNumberDots(baseVal) : '';
+        }
         document.getElementById('med-buy-price').value = m.buyPrice ? formatNumberDots(m.buyPrice) : '';
         document.getElementById('med-sell-price').value = m.sellPrice ? formatNumberDots(m.sellPrice) : '';
         medBuyManualEdited = Number(m.buyPrice || 0) > 0;
         medSellManualEdited = Number(m.sellPrice || 0) > 0;
         document.getElementById('med-stock').value = m.stock;
         document.getElementById('med-min-stock').value = m.minStock;
-        document.getElementById('med-note').value = '';
+        document.getElementById('med-note').value = m.note || '';
 
         if (badge) {
           if (linkedMaster) {
@@ -7801,6 +7835,12 @@ function renderDashboardCharts() {
         nextYear.setFullYear(nextYear.getFullYear() + 2);
         document.getElementById('med-expiry').value = nextYear.toISOString().slice(0, 10);
         document.getElementById('med-supplier').value = '';
+        const facElNew = document.getElementById('med-factory');
+        if (facElNew) facElNew.value = '';
+        const ppnElNew = document.getElementById('med-ppn-rate');
+        if (ppnElNew) ppnElNew.value = Math.max(0, Number(settings.ppnRate ?? 11));
+        const baseElNew = document.getElementById('med-base-price');
+        if (baseElNew) baseElNew.value = '';
         document.getElementById('med-buy-price').value = '';
         document.getElementById('med-sell-price').value = '';
         medBuyManualEdited = false;
@@ -7820,39 +7860,59 @@ function renderDashboardCharts() {
     }
 
     function onMedicinePriceInput(source) {
+      const baseEl = document.getElementById('med-base-price');
+      const ppnEl = document.getElementById('med-ppn-rate');
       const buyEl = document.getElementById('med-buy-price');
       const sellEl = document.getElementById('med-sell-price');
       if (!buyEl || !sellEl) return;
 
+      const base = parseRupiahInput(baseEl?.value);
+      const ppn = Math.max(0, Number(ppnEl?.value ?? settings.ppnRate ?? 11));
+      const ppnFactor = 1 + (ppn / 100);
       const buy = parseRupiahInput(buyEl.value);
       const sell = parseRupiahInput(sellEl.value);
       const margin = Math.max(0, Number(settings.profitMargin ?? 25));
-      const factor = 1 + (margin / 100);
+      const marginFactor = 1 + (margin / 100);
 
-      if (source === 'buy') {
+      if (source === 'base' || source === 'ppn') {
+        if (base > 0) {
+          const calcBuy = Math.round(base * ppnFactor);
+          buyEl.value = formatNumberDots(calcBuy);
+          medBuyManualEdited = true;
+          sellEl.value = formatNumberDots(Math.round(calcBuy * marginFactor));
+          medSellManualEdited = false;
+        } else if (source === 'base') {
+          buyEl.value = '';
+          medBuyManualEdited = false;
+          if (!medSellManualEdited) sellEl.value = '';
+        }
+      } else if (source === 'buy') {
         if (buy > 0) {
           medBuyManualEdited = true;
+          if (baseEl) baseEl.value = formatNumberDots(Math.round(buy / ppnFactor));
           if (!medSellManualEdited || sell <= 0) {
-            sellEl.value = formatNumberDots(Math.round(buy * factor));
+            sellEl.value = formatNumberDots(Math.round(buy * marginFactor));
             medSellManualEdited = false;
           }
         } else {
           medBuyManualEdited = false;
-          if (!medSellManualEdited) {
-            sellEl.value = '';
-          }
+          if (baseEl) baseEl.value = '';
+          if (!medSellManualEdited) sellEl.value = '';
         }
       } else if (source === 'sell') {
         if (sell > 0) {
           medSellManualEdited = true;
           if (!medBuyManualEdited || buy <= 0) {
-            buyEl.value = formatNumberDots(Math.round(sell / factor));
+            const calcBuy = Math.round(sell / marginFactor);
+            buyEl.value = formatNumberDots(calcBuy);
+            if (baseEl) baseEl.value = formatNumberDots(Math.round(calcBuy / ppnFactor));
             medBuyManualEdited = false;
           }
         } else {
           medSellManualEdited = false;
           if (!medBuyManualEdited) {
             buyEl.value = '';
+            if (baseEl) baseEl.value = '';
           }
         }
       }
@@ -7901,6 +7961,9 @@ function renderDashboardCharts() {
         batch: batchVal,
         expiry: document.getElementById('med-expiry').value,
         supplier: document.getElementById('med-supplier').value.trim(),
+        factory: (document.getElementById('med-factory')?.value || '').trim() || (matchedMaster?.factory || '').trim(),
+        basePrice: parseRupiahInput(document.getElementById('med-base-price')?.value),
+        ppnRate: Math.max(0, Number(document.getElementById('med-ppn-rate')?.value ?? settings.ppnRate ?? 11)),
         buyPrice: (() => {
           const b = parseRupiahInput(document.getElementById('med-buy-price').value);
           const s = parseRupiahInput(document.getElementById('med-sell-price').value);
@@ -7914,7 +7977,8 @@ function renderDashboardCharts() {
           return s > 0 ? s : (b > 0 ? Math.round(b * factor) : 0);
         })(),
         stock: Number(document.getElementById('med-stock').value),
-        minStock: Number(document.getElementById('med-min-stock').value)
+        minStock: Number(document.getElementById('med-min-stock').value),
+        note: noteVal
       };
 
       if (id) {
@@ -9857,7 +9921,7 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${!meta.isLar
                 <th class="border border-slate-300 py-1.5 px-2">No</th>
                 <th class="border border-slate-300 py-1.5 px-2 text-left">Nama Obat</th>
                 <th class="border border-slate-300 py-1.5 px-2 text-center">Total Stok</th>
-                <th class="border border-slate-300 py-1.5 px-2 text-center">Stok Minimal</th>
+                <th class="border border-slate-300 py-1.5 px-2 text-center">Perencanaan Stok Pengadaan</th>
                 <th class="border border-slate-300 py-1.5 px-2 text-center">Rencana Pesan</th>
                 <th class="border border-slate-300 py-1.5 px-2 text-left">Suplier (PBF)</th>
               </tr>
@@ -11734,7 +11798,9 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         const expiry = tr.querySelector('.rec-ed-input')?.value;
         const buyPriceBig = parseRupiahInput(tr.querySelector('.rec-price-input')?.value) || Number(poItem.price || 0);
         const addedSmallestUnits = qtyRecv * Number(poItem.conversion || 1);
-        const unitBuyPrice = Math.round(buyPriceBig / Math.max(1, Number(poItem.conversion || 1)));
+        const unitBasePrice = buyPriceBig / Math.max(1, Number(poItem.conversion || 1));
+        const itemPpnRate = Math.max(0, Number(poItem.ppn ?? settings.ppnRate ?? 11));
+        const unitBuyPrice = Math.round(unitBasePrice * (1 + itemPpnRate / 100));
         const unitSellPrice = Math.round(unitBuyPrice * (1 + margin / 100));
 
         poItem.qtyReceived = (poItem.qtyReceived || 0) + qtyRecv;
@@ -17669,10 +17735,12 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     }
 
     function updateMarginSimulation() {
-      const m = Number(document.getElementById('set-profit-margin')?.value || 0);
-      const simSell = Math.round(10000 * (1 + m / 100));
+      const m = Math.max(0, Number(document.getElementById('set-profit-margin')?.value || 0));
+      const p = Math.max(0, Number(document.getElementById('set-ppn')?.value ?? settings.ppnRate ?? 11));
+      const simBuy = Math.round(10000 * (1 + p / 100));
+      const simSell = Math.round(simBuy * (1 + m / 100));
       const el = document.getElementById('set-margin-sim');
-      if (el) el.textContent = `Simulasi HNA Rp 10.000 → Harga Jual ${formatRupiah(simSell)}`;
+      if (el) el.textContent = `Simulasi: Satuan Rp 10.000 + PPN ${p}% = Beli ${formatRupiah(simBuy)} → + Margin ${m}% = Jual ${formatRupiah(simSell)}`;
     }
 
     function updateSpecialDiscountSimulation() {

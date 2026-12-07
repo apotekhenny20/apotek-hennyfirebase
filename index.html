@@ -3858,6 +3858,22 @@
                     <button type="button" onclick="testMediaSound('login_error')" class="px-2.5 py-1 rounded-lg bg-[#F2F7FC] hover:bg-[#D5E5F4] text-[11px] font-extrabold text-[#124E96] shrink-0 transition-colors cursor-pointer">Tes</button>
                   </div>
 
+                  <div class="flex items-center justify-between gap-2 bg-white rounded-xl border border-[#D5E5F4] px-3 py-2.5">
+                    <label class="inline-flex items-center gap-2 cursor-pointer text-slate-700 font-semibold min-w-0">
+                      <input id="media-sound-notif-success" type="checkbox" checked onchange="onMediaConfigInputChange()" class="rounded text-[#124E96] w-4 h-4 accent-[#124E96] shrink-0" />
+                      <span class="truncate">Bunyi Notifikasi Berhasil</span>
+                    </label>
+                    <button type="button" onclick="testMediaSound('notif_success')" class="px-2.5 py-1 rounded-lg bg-[#F2F7FC] hover:bg-[#D5E5F4] text-[11px] font-extrabold text-[#124E96] shrink-0 transition-colors cursor-pointer">Tes</button>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2 bg-white rounded-xl border border-[#D5E5F4] px-3 py-2.5">
+                    <label class="inline-flex items-center gap-2 cursor-pointer text-slate-700 font-semibold min-w-0">
+                      <input id="media-sound-notif-error" type="checkbox" checked onchange="onMediaConfigInputChange()" class="rounded text-[#124E96] w-4 h-4 accent-[#124E96] shrink-0" />
+                      <span class="truncate">Bunyi Notifikasi Gagal</span>
+                    </label>
+                    <button type="button" onclick="testMediaSound('notif_error')" class="px-2.5 py-1 rounded-lg bg-[#F2F7FC] hover:bg-[#D5E5F4] text-[11px] font-extrabold text-[#124E96] shrink-0 transition-colors cursor-pointer">Tes</button>
+                  </div>
+
                   <div class="sm:col-span-2 flex items-center justify-between gap-2 bg-white rounded-xl border border-[#D5E5F4] px-3 py-2.5">
                     <label class="inline-flex items-center gap-2 cursor-pointer text-slate-700 font-semibold min-w-0">
                       <input id="media-sound-logout" type="checkbox" checked onchange="onMediaConfigInputChange()" class="rounded text-[#124E96] w-4 h-4 accent-[#124E96] shrink-0" />
@@ -5510,6 +5526,11 @@
     }, true);
 
     function showToast(message, type = 'success') {
+      if (type === 'success' && typeof window.playNotifSuccessSound === 'function') {
+        window.playNotifSuccessSound();
+      } else if ((type === 'error' || type === 'warning') && typeof window.playNotifErrorSound === 'function') {
+        window.playNotifErrorSound();
+      }
       const container = document.getElementById('toast-container');
       if (!container) return;
       const colors = {
@@ -5899,6 +5920,8 @@
         soundLoginSuccess: true,
         soundLoginError: true,
         soundLogout: true,
+        soundNotifSuccess: true,
+        soundNotifError: true,
         animEnabled: true,
         animNavigation: true,
         animAuth: true,
@@ -5919,6 +5942,8 @@
         soundLoginSuccess: raw.soundLoginSuccess !== undefined ? Boolean(raw.soundLoginSuccess) : legacyAuth,
         soundLoginError: raw.soundLoginError !== undefined ? Boolean(raw.soundLoginError) : legacyAuth,
         soundLogout: raw.soundLogout !== undefined ? Boolean(raw.soundLogout) : legacyAuth,
+        soundNotifSuccess: raw.soundNotifSuccess !== false,
+        soundNotifError: raw.soundNotifError !== false,
         animEnabled: raw.animEnabled !== false,
         animNavigation: raw.animNavigation !== false,
         animAuth: raw.animAuth !== false,
@@ -5951,6 +5976,8 @@
         soundLoginSuccess: isChk('media-sound-login-success', true),
         soundLoginError: isChk('media-sound-login-error', true),
         soundLogout: isChk('media-sound-logout', true),
+        soundNotifSuccess: isChk('media-sound-notif-success', true),
+        soundNotifError: isChk('media-sound-notif-error', true),
         animEnabled: isChk('media-anim-enabled', true),
         animNavigation: isChk('media-anim-nav', true),
         animAuth: isChk('media-anim-auth', true),
@@ -5967,6 +5994,8 @@
       setChk('media-sound-login-success', cfg.soundLoginSuccess);
       setChk('media-sound-login-error', cfg.soundLoginError);
       setChk('media-sound-logout', cfg.soundLogout);
+      setChk('media-sound-notif-success', cfg.soundNotifSuccess);
+      setChk('media-sound-notif-error', cfg.soundNotifError);
       setChk('media-anim-enabled', cfg.animEnabled);
       setChk('media-anim-nav', cfg.animNavigation);
       setChk('media-anim-auth', cfg.animAuth);
@@ -6034,6 +6063,8 @@
           soundLoginSuccess: false,
           soundLoginError: true,
           soundLogout: false,
+          soundNotifSuccess: true,
+          soundNotifError: true,
           animEnabled: false,
           animNavigation: false,
           animAuth: false,
@@ -6050,6 +6081,8 @@
           soundLoginSuccess: false,
           soundLoginError: false,
           soundLogout: false,
+          soundNotifSuccess: false,
+          soundNotifError: false,
           animEnabled: false,
           animNavigation: false,
           animAuth: false,
@@ -6093,6 +6126,12 @@
       } else if (type === 'logout' && typeof window.playLogoutSound === 'function') {
         if (!cfg.soundLogout) { showToast('Bunyi Keluar dari Sistem (Logout) sedang dinonaktifkan.', 'warning'); return; }
         window.playLogoutSound();
+      } else if (type === 'notif_success' && typeof window.playNotifSuccessSound === 'function') {
+        if (!cfg.soundNotifSuccess) { showToast('Bunyi Notifikasi Berhasil sedang dinonaktifkan.', 'warning'); return; }
+        window.playNotifSuccessSound();
+      } else if (type === 'notif_error' && typeof window.playNotifErrorSound === 'function') {
+        if (!cfg.soundNotifError) { showToast('Bunyi Notifikasi Gagal sedang dinonaktifkan.', 'warning'); return; }
+        window.playNotifErrorSound();
       }
     }
 
@@ -18596,6 +18635,8 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       if (category === 'login_success' && !cfg.soundLoginSuccess) return 0;
       if (category === 'login_error' && !cfg.soundLoginError) return 0;
       if (category === 'logout' && !cfg.soundLogout) return 0;
+      if (category === 'notif_success' && cfg.soundNotifSuccess === false) return 0;
+      if (category === 'notif_error' && cfg.soundNotifError === false) return 0;
       return vol;
     }
 
@@ -18772,7 +18813,60 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     window.playLoginErrorSound = playLoginErrorSound;
     window.playLogoutSound = playLogoutSound;
     window.playMenuClickSound = playMenuClickSound;
+    function playNotifSuccessSound(forceIgnoreSub = false) {
+      try {
+        const vol = getMedikaSoundVolumeFactor('notif_success', forceIgnoreSub);
+        if (vol <= 0) return;
+        const ctx = warmUpMenuAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = [659.25, 987.77]; // E5 -> B5 (ting-ting cerah)
+        notes.forEach((freq, idx) => {
+          const start = now + idx * 0.075;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(Math.max(0.002, (idx === 1 ? 0.13 : 0.1) * vol), start + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + (idx === 1 ? 0.22 : 0.12));
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + (idx === 1 ? 0.24 : 0.14));
+        });
+      } catch (err) {}
+    }
+
+    function playNotifErrorSound(forceIgnoreSub = false) {
+      try {
+        const vol = getMedikaSoundVolumeFactor('notif_error', forceIgnoreSub);
+        if (vol <= 0) return;
+        const ctx = warmUpMenuAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = [310, 210]; // Dua nada rendah menurun (peringatan/gagal)
+        notes.forEach((freq, idx) => {
+          const start = now + idx * 0.095;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, start);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.85, start + 0.08);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(Math.max(0.002, 0.12 * vol), start + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.1);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.11);
+        });
+      } catch (err) {}
+    }
+
     window.playCashRegisterSound = playCashRegisterSound;
+    window.playNotifSuccessSound = playNotifSuccessSound;
+    window.playNotifErrorSound = playNotifErrorSound;
 
     // Fallback untuk navigasi keyboard (Enter/Space) tanpa ganda saat klik mouse/sentuh
     document.addEventListener('click', function(e) {

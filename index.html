@@ -5366,6 +5366,11 @@
       }
     }
 
+    function saveStateBatch(entries) {
+      if (!entries || typeof entries !== 'object') return;
+      Object.entries(entries).forEach(([k, v]) => saveState(k, v));
+    }
+
     function removeState(key) {
       try {
         localStorage.removeItem(key);
@@ -9364,12 +9369,16 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${!meta.isLar
         return;
       }
 
+      let syncedOldMaster = null;
+      let syncedNewMaster = null;
+
       if (id) {
         const idx = masterItems.findIndex(x => x.id === id);
         if (idx !== -1) {
+          syncedOldMaster = { ...masterItems[idx] };
           masterItems[idx] = { ...masterItems[idx], name, activeIngredient, factory, manufacturer, subCategory, drugClass, status, largestUnit, smallestUnit, conversion };
+          syncedNewMaster = masterItems[idx];
         }
-        showToast('Master Data Barang berhasil diperbarui.');
       } else {
         const nextCode = String(159500 + masterItems.length + 1);
         masterItems.unshift({
@@ -9389,9 +9398,216 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${!meta.isLar
         showToast('Produk baru berhasil ditambahkan ke Master Data Barang.');
       }
 
-      saveState(STORAGE_KEYS.MASTER_ITEMS, masterItems);
+      const batchUpdates = { [STORAGE_KEYS.MASTER_ITEMS]: masterItems };
+      let syncedCount = 0;
+
+      if (syncedOldMaster && syncedNewMaster) {
+        syncedCount = syncMasterItemChangesAcrossApp(syncedOldMaster, syncedNewMaster, batchUpdates);
+      }
+
+      // 1x simpan atomik ke localStorage + Firebase (real-time tanpa delay beruntun)
+      saveStateBatch(batchUpdates);
+
+      // Update UI Master Data seketika (tanpa render ganda)
       resetMasterDataForm();
       renderMasterDataTable();
+      scheduleAlertBadgesUpdate();
+
+      if (syncedOldMaster && syncedNewMaster) {
+        showToast(
+          syncedCount > 0
+            ? `Master Data Barang diperbarui & langsung tersinkron ke ${syncedCount} data terkait di seluruh menu.`
+            : 'Master Data Barang berhasil diperbarui.'
+        );
+      }
+    }
+
+    function syncMasterItemChangesAcrossApp(oldMaster, newMaster, batchCollector = null) {
+      if (!oldMaster || !newMaster) return 0;
+      const oldNameKey = (oldMaster.name || '').trim().toLowerCase();
+      const newNameKey = (newMaster.name || '').trim().toLowerCase();
+      const masterId = newMaster.id;
+      const newCategory = newMaster.drugClass || newMaster.subCategory || 'Bebas';
+      const newUnit = newMaster.smallestUnit || 'Strip';
+      const newLargeUnit = newMaster.largestUnit || 'BOX';
+      const newConv = Math.max(1, Number(newMaster.conversion || 1));
+      const newSupplier = (newMaster.manufacturer || '').trim();
+      const newFactory = (newMaster.factory || '').trim();
+      const newZat = (newMaster.activeIngredient || '').trim();
+
+      const isLinked = (obj, nameField = 'name') => {
+        if (!obj) return false;
+        if (masterId && obj.masterId && obj.masterId === masterId) return true;
+        const n = String(obj[nameField] || obj.name || obj.itemName || '').trim().toLowerCase();
+        return Boolean(oldNameKey && n === oldNameKey);
+      };
+
+      let totalUpdated = 0;
+
+      // 1. Inventaris & Stok Obat (juga menjadi sumber Kasir, Pengadaan/Defekta, Harga Produk Tertentu, Stok Opname, Dashboard)
+      if (Array.isArray(inventory)) {
+        let invChanged = false;
+        inventory.forEach(m => {
+          if (isLinked(m, 'name')) {
+            m.masterId = masterId;
+            m.name = newMaster.name;
+            m.category = newCategory;
+            m.unit = newUnit;
+            m.supplier = newSupplier || m.supplier || '';
+            m.factory = newFactory;
+            m.activeIngredient = newZat;
+            invChanged = true;
+            totalUpdated++;
+          }
+        });
+        if (invChanged) if (batchCollector) batchCollector[STORAGE_KEYS.INVENTORY] = inventory; else saveState(STORAGE_KEYS.INVENTORY, inventory);
+      }
+
+      // 2. Keranjang Kasir aktif (posCart)
+      if (typeof posCart !== 'undefined' && Array.isArray(posCart)) {
+        posCart.forEach(c => {
+          if (isLinked(c, 'name')) {
+            c.masterId = masterId;
+            c.name = newMaster.name;
+            c.unit = newUnit;
+            c.category = newCategory;
+            totalUpdated++;
+          }
+        });
+      }
+
+      // 3. Draft baris Pemesanan (SP) yang sedang dibuka
+      if (typeof orderDraftRows !== 'undefined' && Array.isArray(orderDraftRows)) {
+        orderDraftRows.forEach(r => {
+          if (isLinked(r, 'name')) {
+            r.masterId = masterId;
+            r.name = newMaster.name;
+            r.activeIngredient = newZat;
+            r.largestUnit = newLargeUnit;
+            r.smallestUnit = newUnit;
+            r.unit = newLargeUnit;
+            r.conversion = newConv;
+            totalUpdated++;
+          }
+        });
+      }
+
+      // 4. Pemesanan (Surat Pesanan / SP)
+      if (Array.isArray(purchaseOrders)) {
+        let poChanged = false;
+        purchaseOrders.forEach(po => {
+          if (!Array.isArray(po.items)) return;
+          po.items.forEach(it => {
+            if (isLinked(it, 'name')) {
+              it.masterId = masterId;
+              it.name = newMaster.name;
+              it.activeIngredient = newZat;
+              it.largestUnit = newLargeUnit;
+              it.smallestUnit = newUnit;
+              it.unit = newLargeUnit;
+              it.conversion = newConv;
+              it.drugClass = newCategory;
+              poChanged = true;
+              totalUpdated++;
+            }
+          });
+        });
+        if (poChanged) if (batchCollector) batchCollector[STORAGE_KEYS.ORDERS] = purchaseOrders; else saveState(STORAGE_KEYS.ORDERS, purchaseOrders);
+      }
+
+      // 5. Penerimaan Pemesanan (LPB)
+      if (Array.isArray(goodsReceipts)) {
+        let lpbChanged = false;
+        goodsReceipts.forEach(lpb => {
+          if (!Array.isArray(lpb.items)) return;
+          lpb.items.forEach(it => {
+            if (isLinked(it, 'name')) {
+              it.masterId = masterId;
+              it.name = newMaster.name;
+              it.largestUnit = newLargeUnit;
+              it.smallestUnit = newUnit;
+              it.conversion = newConv;
+              lpbChanged = true;
+              totalUpdated++;
+            }
+          });
+        });
+        if (lpbChanged) if (batchCollector) batchCollector[STORAGE_KEYS.RECEIPTS] = goodsReceipts; else saveState(STORAGE_KEYS.RECEIPTS, goodsReceipts);
+      }
+
+      // 6. Kartu Stok
+      if (stockCards && typeof stockCards === 'object') {
+        let scChanged = false;
+        if (oldNameKey && newNameKey && oldNameKey !== newNameKey && Array.isArray(stockCards[oldNameKey])) {
+          const moved = stockCards[oldNameKey].map(entry => ({ ...entry, itemName: newMaster.name }));
+          const existing = Array.isArray(stockCards[newNameKey]) ? stockCards[newNameKey] : [];
+          stockCards[newNameKey] = [...moved, ...existing];
+          delete stockCards[oldNameKey];
+          scChanged = true;
+          totalUpdated += moved.length;
+        } else if (newNameKey && Array.isArray(stockCards[newNameKey])) {
+          stockCards[newNameKey].forEach(entry => {
+            if (entry.itemName !== newMaster.name) {
+              entry.itemName = newMaster.name;
+              scChanged = true;
+            }
+          });
+        }
+        if (scChanged) if (batchCollector) batchCollector[STORAGE_KEYS.STOCK_CARDS] = stockCards; else saveState(STORAGE_KEYS.STOCK_CARDS, stockCards);
+      }
+
+      // 7. Pinjam Meminjam Antar Apotek
+      if (Array.isArray(pharmacyLoans)) {
+        let loanChanged = false;
+        pharmacyLoans.forEach(l => {
+          if (isLinked(l, 'itemName')) {
+            l.masterId = masterId;
+            l.itemName = newMaster.name;
+            l.unit = newUnit;
+            loanChanged = true;
+            totalUpdated++;
+          }
+        });
+        if (loanChanged) if (batchCollector) batchCollector[STORAGE_KEYS.LOANS] = pharmacyLoans; else saveState(STORAGE_KEYS.LOANS, pharmacyLoans);
+      }
+
+      // 8. Retur Barang
+      if (typeof returnsList !== 'undefined' && Array.isArray(returnsList)) {
+        let retChanged = false;
+        returnsList.forEach(r => {
+          if (isLinked(r, 'itemName')) {
+            r.masterId = masterId;
+            r.itemName = newMaster.name;
+            r.unit = newUnit;
+            retChanged = true;
+            totalUpdated++;
+          }
+        });
+        if (retChanged) {
+          if (batchCollector) batchCollector[STORAGE_KEYS.RETURNS] = returnsList;
+          else saveState(STORAGE_KEYS.RETURNS, returnsList);
+        }
+      }
+
+      // 9. Riwayat Agenda Stok Opname
+      if (Array.isArray(opnameAgendas)) {
+        let opChanged = false;
+        opnameAgendas.forEach(ag => {
+          if (!Array.isArray(ag.items)) return;
+          ag.items.forEach(it => {
+            if (isLinked(it, 'name')) {
+              it.masterId = masterId;
+              it.name = newMaster.name;
+              it.unit = newUnit;
+              opChanged = true;
+              totalUpdated++;
+            }
+          });
+        });
+        if (opChanged) if (batchCollector) batchCollector[STORAGE_KEYS.OPNAME_AGENDAS] = opnameAgendas; else saveState(STORAGE_KEYS.OPNAME_AGENDAS, opnameAgendas);
+      }
+
+      return totalUpdated;
     }
 
     function editMasterItem(id) {
@@ -18484,7 +18700,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
 <!-- ==================== KONEKSI REAL-TIME FIREBASE (SIAP PAKAI) ==================== -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+  import { getDatabase, ref, set, update, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
   const DEFAULT_FIREBASE_CONFIG = {
     apiKey: "AIzaSyCC-fVOCRwOk8HyM-d3BN3yK7A0w21jNEs",
@@ -18553,6 +18769,29 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       } catch (e) {
         if (typeof originalSaveState === 'function') originalSaveState(key, value);
         console.error('Gagal menyimpan state:', e);
+      }
+    };
+
+    window.saveStateBatch = function (entries) {
+      if (!entries || typeof entries !== 'object') return;
+      const cloudUpdates = {};
+      const now = Date.now();
+      try {
+        Object.entries(entries).forEach(([key, value]) => {
+          const jsonStr = JSON.stringify(value);
+          localStorage.setItem(key, jsonStr);
+          if (!isSyncingFromCloud && hasInitialCloudSync && SYNCED_KEYS.includes(key)) {
+            pendingCloudWrites.set(key, { jsonStr, ts: now });
+            cloudUpdates[key] = jsonStr;
+          }
+        });
+        if (Object.keys(cloudUpdates).length > 0) {
+          update(ref(cloudDb, CLOUD_BASE_PATH), cloudUpdates).catch(err => {
+            console.error('Gagal sinkron batch ke cloud:', err);
+          });
+        }
+      } catch (e) {
+        console.error('Gagal menyimpan batch state:', e);
       }
     };
 

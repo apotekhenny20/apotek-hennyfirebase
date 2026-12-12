@@ -1133,8 +1133,8 @@
                 <span id="popover-online-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">0 Aktif</span>
               </div>
               <div id="topbar-online-users-list" class="max-h-80 overflow-y-auto custom-scroll divide-y divide-slate-100 text-xs"></div>
-              <div class="px-3.5 py-2 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-                <span class="text-[10px] text-slate-400">Otomatis diperbarui real-time</span>
+              <div class="px-3.5 py-2 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+                <button type="button" onclick="closeOnlineUsersPopover(); openLoginHistorySection();" class="text-[11px] font-bold text-[#3F9B46] hover:underline">Riwayat Login →</button>
                 <button type="button" onclick="closeOnlineUsersPopover(); switchTab('users');" class="text-[11px] font-bold text-[#124E96] hover:underline">Kelola Pengguna →</button>
               </div>
             </div>
@@ -3540,6 +3540,80 @@
         </div>
 
         <div id="users-list-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <!-- Riwayat Login & Logout Setiap Akun (Khusus Developer) -->
+        <div id="dev-login-history-card" class="bg-white rounded-3xl p-5 border border-[#D5E5F4] shadow-2xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-[#124E96] flex items-center gap-2">
+                <i data-lucide="history" class="w-4 h-4 text-[#124E96]"></i>
+                <span>Riwayat Login &amp; Logout Akun</span>
+              </h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Catatan waktu masuk (Login), keluar (Logout), perangkat, serta browser yang digunakan setiap akun</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+              <span id="login-history-count-badge" class="px-3 py-1 rounded-full bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96] text-xs font-extrabold">0 Aktivitas</span>
+              <button type="button" onclick="clearLoginHistoryConfirm()" title="Bersihkan seluruh riwayat login & logout"
+                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Bersihkan Riwayat
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end text-xs">
+            <div class="lg:col-span-3">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Filter Akun</label>
+              <select id="lh-filter-user" onchange="renderLoginHistoryUI()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-semibold outline-none focus:border-[#124E96]">
+                <option value="ALL">Semua Akun</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Aktivitas</label>
+              <select id="lh-filter-action" onchange="renderLoginHistoryUI()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-semibold outline-none focus:border-[#124E96]">
+                <option value="ALL">Login &amp; Logout</option>
+                <option value="LOGIN">Login Saja</option>
+                <option value="LOGOUT">Logout Saja</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Tanggal</label>
+              <input id="lh-filter-date" type="date" onchange="renderLoginHistoryUI()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium outline-none focus:border-[#124E96]" />
+            </div>
+            <div class="lg:col-span-4">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Cari Perangkat / Browser / Nama</label>
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="lh-filter-search" type="search" oninput="renderLoginHistoryUI()" placeholder="Cari nama, @username, Chrome, Android, Windows..."
+                  class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 outline-none focus:border-[#124E96]" />
+              </div>
+            </div>
+            <div class="lg:col-span-1">
+              <button type="button" onclick="resetLoginHistoryFilters()" title="Reset filter riwayat login"
+                class="w-full px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto overflow-y-auto max-h-[55vh] custom-scroll border border-slate-200 rounded-2xl relative">
+            <table class="w-full text-left border-collapse min-w-[820px]">
+              <thead class="sticky top-0 z-10">
+                <tr class="bg-[#124E96] text-white text-[10.5px] font-bold uppercase tracking-wider">
+                  <th class="py-2.5 px-3 text-center w-12">No</th>
+                  <th class="py-2.5 px-3 min-w-[155px]">Waktu</th>
+                  <th class="py-2.5 px-3 min-w-[180px]">Akun / Pengguna</th>
+                  <th class="py-2.5 px-3 text-center w-36">Aktivitas</th>
+                  <th class="py-2.5 px-3 min-w-[160px]">Perangkat</th>
+                  <th class="py-2.5 px-3 min-w-[140px]">Browser</th>
+                </tr>
+              </thead>
+              <tbody id="dev-login-history-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- ==================== TAB 11: PENGATURAN APOTEK & MARGIN ==================== -->
@@ -5883,6 +5957,9 @@
       if (typeof window.renderActiveSessionsUI === 'function') {
         window.renderActiveSessionsUI();
       }
+      if (typeof window.renderLoginHistoryUI === 'function') {
+        window.renderLoginHistoryUI();
+      }
     }
 
     let _isLoggingOut = false;
@@ -5916,7 +5993,7 @@
 
       setTimeout(() => {
         if (typeof window.unregisterActiveLoginSession === 'function') {
-          window.unregisterActiveLoginSession();
+          window.unregisterActiveLoginSession(currentUser, 'Keluar (Logout)');
         }
         currentUser = null;
         clearPersistedLoginSession();
@@ -17351,8 +17428,162 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     }
     window.renderActiveSessionsUI = renderActiveSessionsUI;
 
+    function openLoginHistorySection() {
+      if (!isCurrentUserOwner()) return;
+      switchTab('users');
+      setTimeout(() => {
+        const el = document.getElementById('dev-login-history-card');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    }
+
+    function resetLoginHistoryFilters() {
+      const uEl = document.getElementById('lh-filter-user');
+      const aEl = document.getElementById('lh-filter-action');
+      const dEl = document.getElementById('lh-filter-date');
+      const sEl = document.getElementById('lh-filter-search');
+      if (uEl) uEl.value = 'ALL';
+      if (aEl) aEl.value = 'ALL';
+      if (dEl) dEl.value = '';
+      if (sEl) sEl.value = '';
+      renderLoginHistoryUI();
+    }
+
+    function clearLoginHistoryConfirm() {
+      if (!isCurrentUserOwner()) {
+        showToast('Hanya Developer yang dapat membersihkan riwayat login.', 'error');
+        return;
+      }
+      if (!confirm('Hapus seluruh riwayat login & logout akun? Tindakan ini tidak memengaruhi data transaksi atau stok apotek.')) return;
+      if (typeof window.clearLoginHistoryStore === 'function') {
+        window.clearLoginHistoryStore();
+        showToast('Riwayat login & logout berhasil dibersihkan.');
+      }
+    }
+
+    function renderLoginHistoryUI() {
+      const isDev = isCurrentUserOwner();
+      const activeCard = document.getElementById('dev-active-sessions-card');
+      const histCard = document.getElementById('dev-login-history-card');
+      if (activeCard) activeCard.classList.toggle('hidden', !isDev);
+      if (histCard) histCard.classList.toggle('hidden', !isDev);
+      if (!isDev) return;
+
+      const allLogs = Array.isArray(window.__loginHistoryLogs) ? window.__loginHistoryLogs : [];
+      const userSel = document.getElementById('lh-filter-user');
+      if (userSel) {
+        const prevVal = userSel.value || 'ALL';
+        const accMap = new Map();
+        users.forEach(u => {
+          if (u.username) accMap.set(u.username.toLowerCase(), { username: u.username, name: u.name || u.username });
+        });
+        allLogs.forEach(l => {
+          const uname = String(l.username || '').trim();
+          if (uname && !accMap.has(uname.toLowerCase())) {
+            accMap.set(uname.toLowerCase(), { username: uname, name: l.name || uname });
+          }
+        });
+        const sortedAcc = Array.from(accMap.values()).sort((a, b) => a.name.localeCompare(b.name, 'id'));
+        userSel.innerHTML = `<option value="ALL">Semua Akun</option>` +
+          sortedAcc.map(a => `<option value="${a.username.toLowerCase().replace(/"/g, '&quot;')}">${a.name} (@${a.username})</option>`).join('');
+        if (prevVal === 'ALL' || accMap.has(prevVal)) userSel.value = prevVal;
+      }
+
+      const fUser = (document.getElementById('lh-filter-user')?.value || 'ALL').toLowerCase();
+      const fAction = document.getElementById('lh-filter-action')?.value || 'ALL';
+      const fDate = document.getElementById('lh-filter-date')?.value || '';
+      const fSearch = (document.getElementById('lh-filter-search')?.value || '').trim().toLowerCase();
+
+      const filtered = allLogs.filter(item => {
+        if (fUser !== 'all' && String(item.username || '').toLowerCase() !== fUser) return false;
+        if (fAction !== 'ALL' && String(item.action || '').toUpperCase() !== fAction) return false;
+        if (fDate) {
+          try {
+            const d = new Date(Number(item.timestamp || 0));
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            if (`${yyyy}-${mm}-${dd}` !== fDate) return false;
+          } catch (e) { return false; }
+        }
+        if (fSearch) {
+          const hay = [
+            item.name, item.username, item.title, item.action,
+            item.device, item.browser, item.deviceLabel, item.note
+          ].filter(Boolean).join(' ').toLowerCase();
+          if (!hay.includes(fSearch)) return false;
+        }
+        return true;
+      });
+
+      const badge = document.getElementById('login-history-count-badge');
+      if (badge) badge.textContent = `${filtered.length} Aktivitas`;
+
+      const tbody = document.getElementById('dev-login-history-tbody');
+      if (!tbody) return;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">${allLogs.length === 0 ? 'Belum ada riwayat login &amp; logout tercatat.' : 'Tidak ada riwayat yang sesuai filter.'}</td></tr>`;
+        return;
+      }
+
+      const fmtDateTime = (ts) => {
+        try {
+          const d = new Date(Number(ts || 0));
+          if (Number.isNaN(d.getTime())) return '-';
+          return d.toLocaleString('id-ID', {
+            day: '2-digit', month: '2-digit', year: 'numeric',
+            hour: '2-digit', minute: '2-digit', second: '2-digit'
+          });
+        } catch (e) { return '-'; }
+      };
+
+      const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      tbody.innerHTML = filtered.map((item, idx) => {
+        const isLogin = String(item.action || '').toUpperCase() === 'LOGIN';
+        const roleLabel = item.role === 'owner' ? 'Developer' : (item.title || 'Karyawan');
+        const deviceText = item.device || item.deviceLabel || 'Perangkat Tidak Diketahui';
+        const browserText = item.browser || 'Browser';
+        const isMobile = /HP|Mobile|Android|iOS|Tablet/i.test(deviceText);
+        const noteText = item.note || (isLogin ? 'Masuk ke aplikasi' : 'Keluar dari aplikasi');
+        return `
+          <tr class="hover:bg-[#F2F7FC]/60">
+            <td class="py-2.5 px-3 text-center font-mono font-bold text-slate-500">${idx + 1}</td>
+            <td class="py-2.5 px-3 font-mono text-[11px] font-semibold text-slate-700 whitespace-nowrap">${fmtDateTime(item.timestamp)}</td>
+            <td class="py-2.5 px-3">
+              <p class="font-bold text-slate-900">${esc(item.name || item.username || 'Pengguna')}</p>
+              <p class="text-[10.5px] text-slate-500">@${esc(item.username || '-')} • ${esc(roleLabel)}</p>
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold ${isLogin ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+                <span class="w-1.5 h-1.5 rounded-full ${isLogin ? 'bg-emerald-500' : 'bg-rose-500'}"></span>
+                ${isLogin ? 'Login' : 'Logout'}
+              </span>
+              <p class="text-[9.5px] text-slate-400 mt-0.5">${esc(noteText)}</p>
+            </td>
+            <td class="py-2.5 px-3">
+              <span class="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+                <i data-lucide="${isMobile ? 'smartphone' : 'monitor'}" class="w-3.5 h-3.5 text-[#124E96] shrink-0"></i>
+                <span>${esc(deviceText)}</span>
+              </span>
+            </td>
+            <td class="py-2.5 px-3">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96] font-bold text-[11px]">
+                <i data-lucide="globe" class="w-3 h-3 shrink-0"></i>
+                <span>${esc(browserText)}</span>
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      safeRefreshIcons(tbody);
+    }
+    window.renderLoginHistoryUI = renderLoginHistoryUI;
+
     function renderUsersGrid() {
       renderActiveSessionsUI();
+      renderLoginHistoryUI();
       const grid = document.getElementById('users-list-grid');
       if (!grid) return;
 
@@ -19129,7 +19360,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
 <!-- ==================== KONEKSI REAL-TIME FIREBASE (SIAP PAKAI) ==================== -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getDatabase, ref, set, update, remove, onDisconnect, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+  import { getDatabase, ref, set, update, remove, onDisconnect, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
   const DEFAULT_FIREBASE_CONFIG = {
     apiKey: "AIzaSyCC-fVOCRwOk8HyM-d3BN3yK7A0w21jNEs",
@@ -19146,41 +19377,152 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
   const syncConfig = window.MedikaOne_SYNC_CONFIG || { mode: 'cloud', customFirebase: null };
   const CLOUD_BASE_PATH = 'MedikaOne_tenants/' + activeTenantId;
 
-  function detectClientDeviceLabel() {
+  function detectClientEnvironment() {
     const ua = navigator.userAgent || '';
-    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
-    let os = isMobile ? (/iPhone|iPad|iPod/i.test(ua) ? 'iOS' : 'Android') : (/Windows/i.test(ua) ? 'Windows' : (/Mac/i.test(ua) ? 'macOS' : 'Desktop'));
-    let browser = /Edg/i.test(ua) ? 'Edge' : (/Chrome/i.test(ua) ? 'Chrome' : (/Safari/i.test(ua) ? 'Safari' : (/Firefox/i.test(ua) ? 'Firefox' : 'Browser')));
-    return `${isMobile ? 'HP' : 'PC'} (${os} • ${browser})`;
+    const isTablet = /iPad|Tablet/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua));
+    const isMobile = !isTablet && /Android|iPhone|iPod|Mobile/i.test(ua);
+    const deviceType = isTablet ? 'Tablet' : (isMobile ? 'HP' : 'PC / Laptop');
+
+    let os = 'Desktop';
+    if (/iPhone|iPod/i.test(ua)) os = 'iOS';
+    else if (/iPad/i.test(ua)) os = 'iPadOS';
+    else if (/Android/i.test(ua)) os = 'Android';
+    else if (/Windows/i.test(ua)) os = 'Windows';
+    else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
+    else if (/Linux/i.test(ua)) os = 'Linux';
+
+    let browser = 'Browser';
+    if (/SamsungBrowser/i.test(ua)) browser = 'Samsung Internet';
+    else if (/EdgA|EdgiOS|Edg/i.test(ua)) browser = 'Microsoft Edge';
+    else if (/OPR|Opera/i.test(ua)) browser = 'Opera';
+    else if (/Firefox|FxiOS/i.test(ua)) browser = 'Mozilla Firefox';
+    else if (/CriOS|Chrome/i.test(ua)) browser = 'Google Chrome';
+    else if (/Safari/i.test(ua)) browser = 'Safari';
+
+    const device = `${deviceType} (${os})`;
+    return {
+      deviceType,
+      os,
+      browser,
+      device,
+      label: `${deviceType} (${os} • ${browser})`
+    };
+  }
+
+  function detectClientDeviceLabel() {
+    return detectClientEnvironment().label;
+  }
+
+  function makeNewSessionId() {
+    return 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
   }
 
   window.__activeLoginSessions = [];
-  window.__currentLoginSessionId = window.__currentLoginSessionId || ('sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8));
+  window.__loginHistoryLogs = [];
+  window.__currentLoginSessionId = window.__currentLoginSessionId || makeNewSessionId();
 
   if (syncConfig.mode === 'local') {
     const syncBadge = document.getElementById('shift-cloud-sync-badge');
     if (syncBadge) {
       syncBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Lokal / Offline (' + activeTenantId + ')';
     }
+    const LOCAL_LOGIN_HISTORY_KEY = 'medikaone_login_history_' + activeTenantId;
+    const loadLocalHistory = () => {
+      try {
+        const raw = localStorage.getItem(LOCAL_LOGIN_HISTORY_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    };
+    const saveLocalHistory = (arr) => {
+      try {
+        localStorage.setItem(LOCAL_LOGIN_HISTORY_KEY, JSON.stringify(arr.slice(0, 300)));
+      } catch (e) {}
+    };
+    window.__loginHistoryLogs = loadLocalHistory();
+    let _localLoggedKey = '';
+    let _localLastUser = null;
+
     window.registerActiveLoginSession = function (user) {
       if (!user) return;
+      const env = detectClientEnvironment();
       const now = Date.now();
+      const sid = window.__currentLoginSessionId || makeNewSessionId();
+      window.__currentLoginSessionId = sid;
+      _localLastUser = user;
       window.__activeLoginSessions = [{
-        sessionId: window.__currentLoginSessionId,
+        sessionId: sid,
         userId: user.id || '',
         username: user.username || '',
         name: user.name || '',
         role: user.role || 'staff',
         title: user.title || '',
-        device: detectClientDeviceLabel(),
+        device: env.label,
+        deviceName: env.device,
+        browser: env.browser,
         loginAt: now,
         lastSeen: now
       }];
+      const sig = `${sid}:${user.id || user.username}`;
+      if (_localLoggedKey !== sig) {
+        _localLoggedKey = sig;
+        const logs = loadLocalHistory();
+        logs.unshift({
+          id: 'log_' + now + '_' + Math.random().toString(36).slice(2, 6),
+          sessionId: sid,
+          userId: user.id || '',
+          username: user.username || '',
+          name: user.name || '',
+          role: user.role || 'staff',
+          title: user.title || '',
+          action: 'LOGIN',
+          timestamp: now,
+          device: env.device,
+          browser: env.browser,
+          deviceLabel: env.label,
+          note: 'Masuk ke aplikasi'
+        });
+        saveLocalHistory(logs);
+        window.__loginHistoryLogs = logs;
+      }
       if (typeof window.renderActiveSessionsUI === 'function') window.renderActiveSessionsUI();
+      if (typeof window.renderLoginHistoryUI === 'function') window.renderLoginHistoryUI();
     };
-    window.unregisterActiveLoginSession = function () {
+    window.unregisterActiveLoginSession = function (departingUser, reasonText) {
+      const targetUser = departingUser || _localLastUser;
+      if (targetUser && _localLoggedKey) {
+        const env = detectClientEnvironment();
+        const now = Date.now();
+        const logs = loadLocalHistory();
+        logs.unshift({
+          id: 'log_' + now + '_' + Math.random().toString(36).slice(2, 6),
+          sessionId: window.__currentLoginSessionId || '',
+          userId: targetUser.id || '',
+          username: targetUser.username || '',
+          name: targetUser.name || '',
+          role: targetUser.role || 'staff',
+          title: targetUser.title || '',
+          action: 'LOGOUT',
+          timestamp: now,
+          device: env.device,
+          browser: env.browser,
+          deviceLabel: env.label,
+          note: reasonText || 'Keluar (Logout)'
+        });
+        saveLocalHistory(logs);
+        window.__loginHistoryLogs = logs;
+      }
+      _localLoggedKey = '';
+      _localLastUser = null;
+      window.__currentLoginSessionId = makeNewSessionId();
       window.__activeLoginSessions = [];
       if (typeof window.renderActiveSessionsUI === 'function') window.renderActiveSessionsUI();
+      if (typeof window.renderLoginHistoryUI === 'function') window.renderLoginHistoryUI();
+    };
+    window.clearLoginHistoryStore = function () {
+      saveLocalHistory([]);
+      window.__loginHistoryLogs = [];
+      if (typeof window.renderLoginHistoryUI === 'function') window.renderLoginHistoryUI();
     };
   } else {
     const firebaseConfig = (syncConfig.mode === 'custom' && syncConfig.customFirebase && syncConfig.customFirebase.databaseURL)
@@ -19359,16 +19701,23 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       }
     });
 
-    // ==================== PANTAUAN AKUN SEDANG LOGIN REAL-TIME (KHUSUS DEVELOPER) ====================
-    // Disimpan pada sub-path terpisah (_active_sessions) agar tidak pernah menyentuh / menimpa data apotek
+    // ==================== PANTAUAN AKUN SEDANG LOGIN & RIWAYAT LOGIN/LOGOUT (KHUSUS DEVELOPER) ====================
+    // Disimpan pada sub-path terpisah (_active_sessions & _login_history) agar tidak pernah menyentuh / menimpa data apotek
     const ACTIVE_SESSIONS_PATH = CLOUD_BASE_PATH + '/_active_sessions';
+    const LOGIN_HISTORY_PATH = CLOUD_BASE_PATH + '/_login_history';
     let _activeSessionHeartbeat = null;
     let _registeredSessionKey = '';
+    let _disconnectLogoutLogRef = null;
+    let _lastRegisteredUser = null;
 
     window.registerActiveLoginSession = function (user) {
       if (!user) return;
+      if (!window.__currentLoginSessionId) {
+        window.__currentLoginSessionId = makeNewSessionId();
+      }
       const sid = window.__currentLoginSessionId;
       const keySig = `${sid}:${user.id || user.username}`;
+      const env = detectClientEnvironment();
       const sessionRef = ref(cloudDb, ACTIVE_SESSIONS_PATH + '/' + sid);
       const now = Date.now();
       const payload = {
@@ -19378,7 +19727,9 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         name: user.name || '',
         role: user.role || 'staff',
         title: user.title || '',
-        device: detectClientDeviceLabel(),
+        device: env.label,
+        deviceName: env.device,
+        browser: env.browser,
         loginAt: now,
         lastSeen: now
       };
@@ -19388,8 +19739,55 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       } catch (e) {
         console.warn('Gagal inisialisasi sesi login aktif:', e);
       }
+
       if (_registeredSessionKey !== keySig) {
         _registeredSessionKey = keySig;
+        _lastRegisteredUser = user;
+
+        // Catat riwayat LOGIN (1x per sesi login)
+        const loginLogId = 'log_in_' + sid;
+        const loginLogRef = ref(cloudDb, LOGIN_HISTORY_PATH + '/' + loginLogId);
+        const loginLogPayload = {
+          id: loginLogId,
+          sessionId: sid,
+          userId: user.id || '',
+          username: user.username || '',
+          name: user.name || '',
+          role: user.role || 'staff',
+          title: user.title || '',
+          action: 'LOGIN',
+          timestamp: now,
+          device: env.device,
+          browser: env.browser,
+          deviceLabel: env.label,
+          note: 'Masuk ke aplikasi'
+        };
+        try {
+          set(loginLogRef, loginLogPayload).catch(err => console.warn('Gagal mencatat riwayat login:', err));
+        } catch (e) {}
+
+        // Siapkan catatan otomatis LOGOUT jika browser ditutup / koneksi terputus
+        const logoutLogId = 'log_out_' + sid;
+        const logoutLogRef = ref(cloudDb, LOGIN_HISTORY_PATH + '/' + logoutLogId);
+        _disconnectLogoutLogRef = logoutLogRef;
+        try {
+          onDisconnect(logoutLogRef).set({
+            id: logoutLogId,
+            sessionId: sid,
+            userId: user.id || '',
+            username: user.username || '',
+            name: user.name || '',
+            role: user.role || 'staff',
+            title: user.title || '',
+            action: 'LOGOUT',
+            timestamp: serverTimestamp(),
+            device: env.device,
+            browser: env.browser,
+            deviceLabel: env.label,
+            note: 'Tutup browser / sesi berakhir'
+          }).catch(() => {});
+        } catch (e) {}
+
         if (_activeSessionHeartbeat) clearInterval(_activeSessionHeartbeat);
         _activeSessionHeartbeat = setInterval(() => {
           if (!currentUser) return;
@@ -19398,22 +19796,72 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       }
     };
 
-    window.unregisterActiveLoginSession = function () {
+    window.unregisterActiveLoginSession = function (departingUser, reasonText) {
       if (_activeSessionHeartbeat) {
         clearInterval(_activeSessionHeartbeat);
         _activeSessionHeartbeat = null;
       }
-      _registeredSessionKey = '';
       const sid = window.__currentLoginSessionId;
-      if (!sid) return;
+      const targetUser = departingUser || _lastRegisteredUser;
+      const wasRegistered = Boolean(_registeredSessionKey);
+      _registeredSessionKey = '';
+      _lastRegisteredUser = null;
+
+      if (sid) {
+        try {
+          const sRef = ref(cloudDb, ACTIVE_SESSIONS_PATH + '/' + sid);
+          onDisconnect(sRef).cancel().catch(() => {});
+          remove(sRef).catch(() => {});
+        } catch (e) {}
+      }
+
+      if (_disconnectLogoutLogRef) {
+        try {
+          onDisconnect(_disconnectLogoutLogRef).cancel().catch(() => {});
+        } catch (e) {}
+        _disconnectLogoutLogRef = null;
+      }
+
+      if (wasRegistered && targetUser && sid) {
+        const env = detectClientEnvironment();
+        const logoutLogId = 'log_out_' + sid;
+        const logoutLogRef = ref(cloudDb, LOGIN_HISTORY_PATH + '/' + logoutLogId);
+        try {
+          set(logoutLogRef, {
+            id: logoutLogId,
+            sessionId: sid,
+            userId: targetUser.id || '',
+            username: targetUser.username || '',
+            name: targetUser.name || '',
+            role: targetUser.role || 'staff',
+            title: targetUser.title || '',
+            action: 'LOGOUT',
+            timestamp: Date.now(),
+            device: env.device,
+            browser: env.browser,
+            deviceLabel: env.label,
+            note: reasonText || 'Keluar (Logout)'
+          }).catch(() => {});
+        } catch (e) {}
+      }
+
+      // Buat ID sesi baru untuk login berikutnya tanpa reload halaman
+      window.__currentLoginSessionId = makeNewSessionId();
+    };
+
+    window.clearLoginHistoryStore = function () {
       try {
-        remove(ref(cloudDb, ACTIVE_SESSIONS_PATH + '/' + sid)).catch(() => {});
+        remove(ref(cloudDb, LOGIN_HISTORY_PATH)).catch(err => console.warn('Gagal menghapus riwayat login:', err));
       } catch (e) {}
+      window.__loginHistoryLogs = [];
+      if (typeof window.renderLoginHistoryUI === 'function') {
+        window.renderLoginHistoryUI();
+      }
     };
 
     window.addEventListener('beforeunload', () => {
-      if (typeof window.unregisterActiveLoginSession === 'function') {
-        window.unregisterActiveLoginSession();
+      if (currentUser && typeof window.unregisterActiveLoginSession === 'function') {
+        window.unregisterActiveLoginSession(currentUser, 'Tutup browser / sesi berakhir');
       }
     });
 
@@ -19434,6 +19882,22 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       window.__activeLoginSessions = list;
       if (typeof window.renderActiveSessionsUI === 'function') {
         window.renderActiveSessionsUI();
+      }
+    });
+
+    onValue(ref(cloudDb, LOGIN_HISTORY_PATH), (snap) => {
+      const val = snap.val();
+      const logs = [];
+      if (val && typeof val === 'object') {
+        Object.values(val).forEach(item => {
+          if (!item || typeof item !== 'object') return;
+          logs.push(item);
+        });
+      }
+      logs.sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
+      window.__loginHistoryLogs = logs;
+      if (typeof window.renderLoginHistoryUI === 'function') {
+        window.renderLoginHistoryUI();
       }
     });
   }
